@@ -36,3 +36,5 @@ new APKs, but you must uninstall the old app first, which erases its on-phone da
 **Download movies.json** first, or use [cloud accounts](CLOUD-ACCOUNTS.md)).
 
 Raise `versionCode` in `android/app/build.gradle` for every release; Android refuses a new APK whose number is not higher.
+
+If Android says the app "can't be installed" over your existing one, the installed copy has a higher `versionCode` than the APK. Raise `versionCode` in `android/app/build.gradle` above the installed one, then publish a new release.

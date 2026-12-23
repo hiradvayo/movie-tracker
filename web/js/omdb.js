@@ -50,7 +50,7 @@ export async function lookup(title, apiKey) {
 
 export const LOOKUP_MESSAGES = {
   nokey: "Add your OMDb key first (Profile → OMDb key). It is free at omdbapi.com.",
-  badkey: "OMDb did not accept that key. Check it in Settings.",
+  badkey: "OMDb did not accept that key. Check it on the Profile screen.",
   notfound: "No movie was found with that title. Please check the spelling and try again.",
   offline: "Please check your internet connection.",
   timeout: "The server didn't respond.",
@@ -153,4 +153,26 @@ export async function lookupById(imdbID, apiKey) {
   const id = String(imdbID ?? "").trim();
   if (!id) return { status: "notfound" };
   return callOmdb(`i=${encodeURIComponent(id)}`, apiKey);
+}
+
+/**
+ * The poster web address for a title that is already in the library.
+ * "Alien (1979)" is looked up as the title "Alien" and the year 1979, which is how
+ * titles are renamed when two movies share a name.
+ * Resolves to {status: "ok", url}, {status: "nopicture"}, or the same statuses as lookup().
+ */
+export async function findPosterUrl(title, year, apiKey) {
+  let name = String(title ?? "").trim();
+  let when = String(year ?? "").trim().slice(0, 4);
+
+  const suffix = name.match(/^(.*\S)\s*\((\d{4})\)$/);
+  if (suffix) { name = suffix[1]; when = suffix[2]; }
+
+  if (!name) return { status: "notfound" };
+
+  const answer = await callOmdb(`t=${encodeURIComponent(name)}` + (/^\d{4}$/.test(when) ? `&y=${when}` : ""), apiKey);
+  if (answer.status !== "ok") return answer;
+
+  const url = String(answer.data.Poster || "");
+  return url && url !== "N/A" ? { status: "ok", url } : { status: "nopicture" };
 }

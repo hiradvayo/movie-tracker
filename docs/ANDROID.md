@@ -7,14 +7,17 @@ Two ways, same app:
 
 ## Building the APK
 
-1. Repository **Actions → Build the Android app → Run workflow.**
-2. When it finishes, open **Releases** and download `MovieTracker.apk` on your phone; allow installing from your
-   browser when Android asks.
+1. Add the four signing secrets below (once).
+2. Publish a release by pushing a version tag: `git tag v1.1.1 && git push origin v1.1.1`. The **Release** workflow builds
+   everything and attaches `MovieTracker-v1.1.1.apk`.
+3. Open **Releases** on the repository, download the `.apk` on your phone, and allow installing from your browser when Android asks.
+
+Without the secrets the release still contains the PC app and the web app, but no APK, on purpose.
 
 ### Keeping your data when you update
 
 Android only installs a new version **over** the old one (keeping its movies) if both are signed with the **same
-key**. Create a key once and give it to the workflow as repository **secrets**:
+key**. If you already have a key, use it (never make a second one). Otherwise create one once, and give it to the workflow as repository **secrets**:
 
 ```bash
 keytool -genkeypair -v -keystore movietracker.jks -alias movietracker -keyalg RSA -keysize 2048 -validity 10000

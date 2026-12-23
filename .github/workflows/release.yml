@@ -1,0 +1,96 @@
+name: Release
+
+# Push a version tag (for example v1.1.1) and this builds and publishes a GitHub Release with:
+#   - the PC app            MovieTracker-Desktop-<tag>.zip
+#   - the phone web app     MovieTracker-Web-<tag>.zip   (to host it yourself)
+#   - the Android app       MovieTracker-<tag>.apk       (only when the signing secrets exist)
+# iPhone has no file to download: open the web app's address in Safari (the release notes link to it).
+#
+#   git tag v1.1.1 && git push origin v1.1.1
+#
+# For the APK, add these repository SECRETS (Settings > Secrets and variables > Actions > Secrets):
+#   ANDROID_KEYSTORE_BASE64  ANDROID_KEYSTORE_PASSWORD  ANDROID_KEY_ALIAS  ANDROID_KEY_PASSWORD
+# See docs/ANDROID.md. Without them the APK is skipped on purpose: an APK signed with another key
+# cannot update an app that is already installed.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      TAG: ${{ github.ref_name }}
+      HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Package the PC app and the web app
+        run: |
+          mkdir -p dist
+          (cd desktop && zip -qr "../dist/MovieTracker-Desktop-$TAG.zip" . -x "tests/*" "__pycache__/*" "*.pyc")
+          (cd web && zip -qr "../dist/MovieTracker-Web-$TAG.zip" .)
+
+      - name: Write the cloud settings into the app (if configured)
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          url, key = os.environ.get("SUPABASE_URL", "").strip(), os.environ.get("SUPABASE_ANON_KEY", "").strip()
+          open("web/js/config.js", "w").write(f"export const CLOUD = {{ url: {json.dumps(url)}, anonKey: {json.dumps(key)} }};\n")
+          PY
+
+      - uses: actions/setup-java@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          gradle-version: "8.7"
+
+      - name: Build the signed Android app
+        if: env.HAS_KEY == 'true'
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          mkdir -p android/app/src/main/assets/www android/signing
+          rsync -a web/ android/app/src/main/assets/www/
+          echo "$KEYSTORE_B64" | base64 -d > android/signing/movietracker.jks
+          printf 'storePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/signing/keystore.properties
+          (cd android && gradle --no-daemon assembleRelease)
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/MovieTracker-$TAG.apk"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SITE="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
+          NOTE="No Android file in this release (signing key not set up yet; see docs/ANDROID.md)."
+          [ "$HAS_KEY" = "true" ] && NOTE="Android: download the .apk below on your phone and install it."
+          cat > notes.md <<NOTES
+          ## Downloads
+
+          | Where | What |
+          |---|---|
+          | 🖥 **PC / Mac** | \`MovieTracker-Desktop-$TAG.zip\`: unzip, \`pip install -r requirements.txt pillow\`, run \`python main.py\` |
+          | 🤖 **Android** | $NOTE |
+          | 🍎 **iPhone** | Open **$SITE** in Safari, tap Share, then **Add to Home Screen** |
+          | 🌐 **Host the phone app yourself** | \`MovieTracker-Web-$TAG.zip\` |
+
+          See [CHANGELOG.md](https://github.com/$GITHUB_REPOSITORY/blob/main/CHANGELOG.md) for what changed.
+          NOTES
+          sed -i 's/^          //' notes.md
+          gh release create "$TAG" dist/* --title "Movie Tracker $TAG" --notes-file notes.md

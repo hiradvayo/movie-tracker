@@ -2,13 +2,14 @@
 import { h, dateOnly } from "../util.js";
 import { avatar, formDialog, toast, confirmDialog } from "../ui.js";
 import { forExport, parseImport, titleKey } from "../movies.js";
-import { state, addMovie } from "../state.js";
+import { state, addMovie, updateMovie } from "../state.js";
+import { findPosterUrl, downloadPoster, LOOKUP_MESSAGES } from "../omdb.js";
 import * as store from "../store.js";
 import * as cloud from "../cloud.js";
 import * as sync from "../sync.js";
 import { tabShell } from "../shell.js";
 
-export const APP_VERSION = "1.1.0";
+export const APP_VERSION = "1.1.1";
 
 export function renderSettings(root, { onLogout }) {
   const profile = state.profile;
@@ -28,6 +29,55 @@ export function renderSettings(root, { onLogout }) {
       store.settings.omdbKey = keyInput.value;
       toast(keyInput.value.trim() ? "Key saved" : "Key removed");
     } }, "Save key")
+  );
+
+  // ---- posters for movies that have none (for example after importing from the PC)
+  const posterNote = h("p", { class: "hint", role: "status" });
+  const posterButton = h("button", { type: "button", class: "btn block", onclick: () => fetchPosters() }, "Get missing posters");
+  let fetching = false;
+
+  async function fetchPosters() {
+    if (fetching) return;
+    const todo = state.movies.filter((movie) => !movie.Poster);
+    if (!todo.length) { posterNote.textContent = "Every movie already has a poster."; return; }
+
+    fetching = true;
+    posterButton.disabled = true;
+    let found = 0;
+    let missing = 0;
+    let stopped = "";
+
+    try {
+      for (const [index, movie] of todo.entries()) {
+        posterNote.textContent = `Looking for posters... ${index + 1} of ${todo.length}`;
+
+        const result = await findPosterUrl(movie.Title, movie.Year, store.settings.omdbKey);
+
+        if (result.status === "ok") {
+          const picture = await downloadPoster(result.url);
+          if (picture && !(await updateMovie(movie.Title, { ...state.movies.find((m) => m.Title === movie.Title), Poster: picture }))) { found += 1; continue; }
+          missing += 1;
+        } else if (result.status === "notfound" || result.status === "nopicture") {
+          missing += 1;
+        } else {
+          stopped = LOOKUP_MESSAGES[result.status] || LOOKUP_MESSAGES.error;   // key, internet or server problem: stop here
+          break;
+        }
+      }
+    } finally {
+      fetching = false;
+      posterButton.disabled = false;
+    }
+
+    posterNote.textContent = `Added ${found} poster${found === 1 ? "" : "s"}` + (missing ? `, none found for ${missing}` : "") + "." + (stopped ? ` Stopped: ${stopped}` : "");
+    if (found) toast(`${found} poster${found === 1 ? "" : "s"} added`);
+  }
+
+  const posterCard = h("section", { class: "settings-card" },
+    h("h3", {}, "Posters"),
+    h("p", {}, "Finds and saves a poster for every movie that has none. It uses your OMDb key and your internet connection, and can take a minute for a long list."),
+    posterButton,
+    posterNote
   );
 
   // ---- backup
@@ -183,7 +233,7 @@ export function renderSettings(root, { onLogout }) {
 
   tabShell(root, "settings", [
     h("header", { class: "pagebar", style: { paddingLeft: "16px" } }, h("h1", {}, "👤  Profile")),
-    h("div", { class: "scroll" }, h("div", { class: "page" }, accountCard, keyCard, importCard, backupCard, installCard, appleCard, about)),
+    h("div", { class: "scroll" }, h("div", { class: "page" }, accountCard, keyCard, importCard, posterCard, backupCard, installCard, appleCard, about)),
   ]);
 }
 

@@ -24,6 +24,11 @@ One collection, on **your computer**, **your Android phone** and **your iPhone**
 - Backup to and import from a plain `movies.json` file, the same format on every platform
 - Works offline; with cloud accounts, changes made offline are sent when you are back online
 
+## Downloads
+
+Grab the PC app and the Android APK from the [**Releases**](../../releases) page. On iPhone there is nothing to download:
+open the web app in Safari and add it to your Home Screen.
+
 ## Try it
 
 **On a phone** (Android or iPhone): open the web app's address, then add it to your Home Screen.

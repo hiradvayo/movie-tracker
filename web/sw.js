@@ -2,7 +2,7 @@
 //
 // IMPORTANT: change VERSION every time any app file changes. That is what makes
 // phones that already have the app download the new files.
-const VERSION = "1.1.1";
+const VERSION = "1.1.2";
 
 const SHELL = `shell-${VERSION}`;
 const IMAGES = "posters-v1";

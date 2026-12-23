@@ -1,7 +1,7 @@
 // Profile, OMDb key, backup, password, and log out.
 import { h, dateOnly } from "../util.js";
 import { avatar, formDialog, toast, confirmDialog } from "../ui.js";
-import { forExport, parseImport, titleKey } from "../movies.js";
+import { forExport, forBackup, parseImport, titleKey } from "../movies.js";
 import { state, addMovie, updateMovie } from "../state.js";
 import { findPosterUrl, downloadPoster, LOOKUP_MESSAGES } from "../omdb.js";
 import * as store from "../store.js";
@@ -9,7 +9,7 @@ import * as cloud from "../cloud.js";
 import * as sync from "../sync.js";
 import { tabShell } from "../shell.js";
 
-export const APP_VERSION = "1.1.1";
+export const APP_VERSION = "1.1.2";
 
 export function renderSettings(root, { onLogout }) {
   const profile = state.profile;
@@ -83,25 +83,28 @@ export function renderSettings(root, { onLogout }) {
   // ---- backup
   const backupCard = h("section", { class: "settings-card" },
     h("h3", {}, "Back up my movies"),
-    h("p", {}, "Saves a movies.json file with this profile's movies, in the same format as the PC app. Posters you took or chose on the phone are not included."),
-    h("button", { type: "button", class: "btn block", onclick: () => {
-      const data = JSON.stringify(state.movies.map(forExport), null, 4);
-
-      // Inside the Android app, use the phone's own "save as" dialog.
-      if (window.AndroidBridge && typeof window.AndroidBridge.saveText === "function") {
-        window.AndroidBridge.saveText("movies.json", "application/json", data);
-        return;
-      }
-
-      const url = URL.createObjectURL(new Blob([data], { type: "application/json" }));
-      const link = h("a", { href: url, download: "movies.json" });
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-      toast("movies.json saved");
-    } }, "Download movies.json")
+    h("p", {}, "movies.json is the same format as the PC app but cannot hold pictures. The backup with posters keeps every poster too, and can be added back here on any device."),
+    h("button", { type: "button", class: "btn primary block", onclick: () => saveFile("movie-tracker-with-posters.json", state.movies.map(forBackup)) }, "Backup with posters"),
+    h("button", { type: "button", class: "btn block", onclick: () => saveFile("movies.json", state.movies.map(forExport)) }, "Download movies.json (no pictures)")
   );
+
+  function saveFile(fileName, list) {
+    const data = JSON.stringify(list, null, 2);
+
+    // Inside the Android app, use the phone's own "save as" dialog.
+    if (window.AndroidBridge && typeof window.AndroidBridge.saveText === "function") {
+      window.AndroidBridge.saveText(fileName, "application/json", data);
+      return;
+    }
+
+    const url = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+    const link = h("a", { href: url, download: fileName });
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    toast(`${fileName} saved`);
+  }
 
   // ---- restore / import
   const fileInput = h("input", { type: "file", accept: ".json,application/json,text/plain", hidden: true });
@@ -132,11 +135,17 @@ export function renderSettings(root, { onLogout }) {
     }
     importNote.textContent = `Added ${added} movie${added === 1 ? "" : "s"}.`;
     toast(`Added ${added} movie${added === 1 ? "" : "s"}`);
+
+    // A plain movies.json has no pictures: look the missing ones up straight away.
+    if (state.movies.some((movie) => !movie.Poster)) {
+      if (store.settings.omdbKey) await fetchPosters();
+      else importNote.textContent += " Some movies have no poster. Save your OMDb key below, then press Get missing posters.";
+    }
   });
 
   const importCard = h("section", { class: "settings-card" },
     h("h3", {}, "Add movies from a file"),
-    h("p", {}, "Choose a movies.json file (from the PC app, or one you backed up) to add its movies to this profile. Movies you already have are never changed or replaced. Posters from the PC are not copied; use Fill from OMDb on a movie to get one."),
+    h("p", {}, "Choose a file to add its movies to this profile: a backup with posters, a file made by the PC's export_for_phone.py (keeps posters), or a plain movies.json (posters are then looked up on OMDb for you). Movies you already have are never changed or replaced."),
     h("button", { type: "button", class: "btn primary block", onclick: () => fileInput.click() }, "Choose movies.json"),
     fileInput,
     importNote

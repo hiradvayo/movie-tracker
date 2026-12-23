@@ -191,6 +191,17 @@ export function movieFromOmdb(data) {
   };
 }
 
+/** A movie for a "backup with posters" file: movies.json fields, plus the picture itself as PosterData. */
+export function forBackup(movie) {
+  const result = {};
+  for (const key of SCHEMA_KEYS) result[key] = movie[key];
+  if (String(result.Poster).startsWith("data:")) {
+    result.PosterData = result.Poster;
+    result.Poster = "";
+  }
+  return result;
+}
+
 /** A movie as it appears in movies.json (nothing extra). */
 export function forExport(movie) {
   const result = {};
@@ -224,8 +235,12 @@ export function parseImport(text, existingKeys) {
   for (const item of data) {
     if (!item || typeof item !== "object" || Array.isArray(item)) { result.invalid += 1; continue; }
 
-    const movie = tidy(item);
-    if (!/^(https?:|data:image\/)/i.test(movie.Poster)) movie.Poster = "";
+    // PosterData is a picture embedded by "Backup with posters" or by the PC's export_for_phone.py
+    const { PosterData, ...rest } = item;
+    const movie = tidy(rest);
+    const embedded = typeof PosterData === "string" && PosterData.length < 700_000 && /^data:image\/(jpeg|png|webp);base64,/i.test(PosterData);
+    if (embedded) movie.Poster = PosterData;
+    else if (!/^(https?:|data:image\/)/i.test(movie.Poster)) movie.Poster = "";
     if (!STATUSES.includes(movie.status)) movie.status = "Later";
     if (!["movie", "series", "Other"].includes(movie.Movie_type)) movie.Movie_type = "movie";
 

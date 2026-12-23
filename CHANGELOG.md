@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2
+- **Posters now travel with your data.** A plain `movies.json` only holds poster file names, so importing it showed no pictures. Now:
+  - after importing a plain `movies.json`, missing posters are looked up on OMDb automatically (needs your free OMDb key)
+  - **Backup with posters** on the Profile screen saves a file that contains the pictures; adding it back restores them
+  - new PC script `desktop/export_for_phone.py` packs your collection and its poster pictures into one file for the phone
+
 ## 1.1.1
 - **Get missing posters** on the Profile screen: finds and saves posters for movies that have none (for example after importing a `movies.json` from the PC)
 - Releases are built automatically from version tags: PC app, web app and (with a signing key) the Android APK

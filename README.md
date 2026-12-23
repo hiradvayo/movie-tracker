@@ -21,7 +21,7 @@ One collection, on **your computer**, **your Android phone** and **your iPhone**
 - **Fill from OMDb**: type a title, pick the right match from a list with posters (many movies share a name), and the details and poster are filled in
 - "Watch on" buttons that open Namava and Filimo searches for the title
 - Several profiles, each with its own password and its own movies
-- Backup to and import from a plain `movies.json` file, the same format on every platform
+- Backup to and import from a plain `movies.json` file, or a **backup with posters** that also keeps the pictures. `desktop/export_for_phone.py` moves a PC collection, posters included, to the phone
 - Works offline; with cloud accounts, changes made offline are sent when you are back online
 
 ## Downloads

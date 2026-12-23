@@ -8,6 +8,10 @@ damaged_*
 .env
 .env.*
 
+# the made-up test data is the one exception
+!desktop/tests/fixtures/
+!desktop/tests/fixtures/**
+
 # --- secrets ---
 *.jks
 *.keystore

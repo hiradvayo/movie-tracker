@@ -1,0 +1,27 @@
+# --- personal data: never commit these ---
+movies.json
+*.bak
+posters/
+profiles/
+users/
+damaged_*
+.env
+.env.*
+
+# --- secrets ---
+*.jks
+*.keystore
+keystore.properties
+signing/
+*.pem
+
+# --- generated ---
+__pycache__/
+*.pyc
+.DS_Store
+desktop.ini
+build/
+.gradle/
+android/app/build/
+android/app/src/main/assets/www/
+android/local.properties

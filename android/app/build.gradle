@@ -1,0 +1,56 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The signing key lives in the signing/ folder next to this project. It keeps
+// every build signed by the same key, which is what lets a new version of the
+// app install over the old one without losing the movies stored on the phone.
+def keystoreProps = new Properties()
+def keystoreFile = rootProject.file('signing/keystore.properties')
+if (keystoreFile.exists()) {
+    keystoreFile.withInputStream { keystoreProps.load(it) }
+}
+
+android {
+    namespace 'com.movietracker.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.movietracker.app'
+        minSdk 24          // Android 7.0 and newer
+        targetSdk 34
+        versionCode 5
+        versionName '1.0.4'
+    }
+
+    signingConfigs {
+        release {
+            if (keystoreFile.exists()) {
+                storeFile rootProject.file('signing/movietracker.jks')
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Without your own key the build is signed with the throwaway debug key:
+            // fine for trying it out, but such an APK cannot update an app signed with another key.
+            signingConfig keystoreFile.exists() ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // WebViewAssetLoader: serves the app's own files to the WebView over a
+    // secure https address, so storage, passwords and modules all work offline.
+    implementation 'androidx.webkit:webkit:1.11.0'
+}

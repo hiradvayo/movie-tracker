@@ -1,0 +1,53 @@
+name: Publish the web app
+
+# Publishes /web as a website (GitHub Pages) every time it changes.
+# Turn it on once: Settings > Pages > Source: "GitHub Actions".
+#
+# Optional cloud accounts: add two repository VARIABLES (Settings > Secrets and
+# variables > Actions > Variables): SUPABASE_URL and SUPABASE_ANON_KEY. Both are
+# public values. Leave them out and the app keeps each profile on the device.
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write the cloud settings (if any)
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          url, key = os.environ.get("SUPABASE_URL", "").strip(), os.environ.get("SUPABASE_ANON_KEY", "").strip()
+          open("web/js/config.js", "w").write(
+              "// Written by the deploy workflow.\n"
+              f"export const CLOUD = {{ url: {json.dumps(url)}, anonKey: {json.dumps(key)} }};\n")
+          print("cloud accounts:", "ON" if url and key else "off (profiles stay on the device)")
+          PY
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: deploy
+        uses: actions/deploy-pages@v4

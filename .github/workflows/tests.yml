@@ -1,0 +1,24 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          sudo apt-get update && sudo apt-get install -y python3-tk xvfb
+          pip install -r desktop/requirements.txt pillow
+      - name: Run the unit tests
+        working-directory: desktop
+        run: xvfb-run -a python -m unittest discover -s tests -v

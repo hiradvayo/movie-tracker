@@ -1,0 +1,121 @@
+// The main screen: search, filter, sort and the poster grid.
+import { h, debounce } from "../util.js";
+import { poster, chips, chooseSheet } from "../ui.js";
+import { FILTERS, SORTS, view } from "../movies.js";
+import { state, toggleFavorite } from "../state.js";
+import { tabShell, go } from "../shell.js";
+
+export function renderLibrary(root) {
+  const { ui } = state;
+
+  const subtitle = h("small", {});
+  const grid = h("div", { class: "grid", role: "list" });
+  const emptyBox = h("div", { class: "empty", hidden: true });
+  const scroller = h("div", { class: "scroll" }, grid, emptyBox);
+
+  // ---- search
+  const clear = h("button", { type: "button", class: "clear", "aria-label": "Clear search", hidden: !ui.query,
+    onclick: () => { search.value = ""; ui.query = ""; clear.hidden = true; draw(); search.focus(); } }, "✕");
+
+  const search = h("input", {
+    type: "search", placeholder: "Search movies...", "aria-label": "Search movies",
+    value: ui.query, autocomplete: "off", enterkeyhint: "search", dir: "auto",
+  });
+
+  const redraw = debounce(() => draw(), 120);
+  search.addEventListener("input", () => { ui.query = search.value; clear.hidden = !search.value; redraw(); });
+
+  // ---- filter and sort
+  const filterChips = chips(FILTERS, ui.filter, (value) => { ui.filter = value; draw(); });
+  const sortButton = h("button", { type: "button", class: "sort-btn", "aria-label": "Sort",
+    onclick: async () => {
+      const choice = await chooseSheet("Sort by", SORTS, ui.sort);
+      if (choice) { ui.sort = choice; updateSortLabel(); draw(); }
+    } });
+
+  const sortLabel = () => SORTS.find(([value]) => value === ui.sort)[1];
+  const updateSortLabel = () => { sortButton.textContent = `↕ ${sortLabel()}`; };
+  updateSortLabel();
+
+  const top = h("header", { class: "topbar" },
+    h("div", { class: "brand" },
+      h("div", { class: "brand-badge", "aria-hidden": "true" }, "🎬"),
+      h("div", { class: "brand-text" }, h("strong", {}, "Movie Tracker"), subtitle)
+    ),
+    h("label", { class: "search" }, h("span", { "aria-hidden": "true" }, "🔍"), search, clear),
+    h("div", { class: "filter-row" }, filterChips, sortButton)
+  );
+
+  // ---- the grid
+  function card(movie) {
+    const favorite = h("button", {
+      type: "button", class: `heart ${movie.Favorite ? "on" : ""}`.trim(),
+      "aria-label": movie.Favorite ? "Remove from favorites" : "Add to favorites",
+      onclick: async (event) => {
+        event.stopPropagation();
+        const on = await toggleFavorite(movie.Title);
+        favorite.classList.toggle("on", on);
+        favorite.textContent = on ? "♥" : "♡";
+        favorite.setAttribute("aria-label", on ? "Remove from favorites" : "Add to favorites");
+        if (ui.filter !== "All") draw();
+      },
+    }, movie.Favorite ? "♥" : "♡");
+
+    const genre = String(movie.Genre || "").split(",")[0].trim();
+    const sub = [movie.Year, genre].filter(Boolean).join(" • ");
+
+    const open = () => { ui.scroll = scroller.scrollTop; go(`/movie/${encodeURIComponent(movie.Title)}`); };
+
+    return h("article", { role: "listitem" },
+      h("div", { class: "card", tabindex: "0", role: "button", "aria-label": `Open ${movie.Title}`,
+        onclick: open, onkeydown: (event) => { if (event.key === "Enter") open(); } },
+        poster(movie),
+        favorite,
+        h("div", { class: "card-body" },
+          h("div", { class: "card-title", dir: "auto" }, movie.Title),
+          h("div", { class: "card-sub", dir: "auto" }, sub || " "),
+          h("div", { class: "card-pills" },
+            movie.IMDB ? h("span", { class: "pill" }, `IMDB ${movie.IMDB}`) : null,
+            movie.status ? h("span", { class: "pill status" }, movie.status) : null
+          )
+        )
+      )
+    );
+  }
+
+  function draw() {
+    const shown = view(state.movies, ui);
+    const watched = state.movies.filter((m) => m.status === "Saw").length;
+    const count = state.movies.length;
+    subtitle.textContent = `${count} ${count === 1 ? "title" : "titles"}  •  ${watched} watched`;
+
+    grid.replaceChildren(...shown.map(card));
+    grid.hidden = shown.length === 0;
+    emptyBox.hidden = shown.length !== 0;
+
+    if (!state.movies.length) {
+      emptyBox.replaceChildren(
+        h("div", { class: "big", "aria-hidden": "true" }, "🎬"),
+        h("strong", {}, "Your library is empty"),
+        "Tap + to add your first movie or series."
+      );
+    } else if (!shown.length) {
+      emptyBox.replaceChildren(
+        h("div", { class: "big", "aria-hidden": "true" }, "🔎"),
+        h("strong", {}, "Nothing matches"),
+        "Try a different search or filter."
+      );
+    }
+  }
+
+  scroller.addEventListener("scroll", () => { ui.scroll = scroller.scrollTop; }, { passive: true });
+
+  const fab = h("button", { type: "button", class: "fab", "aria-label": "Add a movie", onclick: () => go("/add") }, "+");
+
+  draw();
+  tabShell(root, "library", [top, scroller, fab]);
+
+  // come back to the same place after opening a movie
+  requestAnimationFrame(() => { scroller.scrollTop = ui.scroll || 0; });
+}
+

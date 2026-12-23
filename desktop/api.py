@@ -2,8 +2,24 @@ import os
 
 import requests
 
-# Set the OMDB_API_KEY environment variable to your own free key (omdbapi.com/apikey.aspx).
-API_KEY = os.environ.get("OMDB_API_KEY", "")
+
+
+def _default_key():
+    """Your own key (OMDB_API_KEY environment variable), else the one built into a release
+    (written to omdb_key.txt next to this file when a release is made), else none."""
+    key = os.environ.get("OMDB_API_KEY", "").strip()
+    if key:
+        return key
+
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "omdb_key.txt"), encoding="utf-8") as file:
+            return file.read().strip()
+    except OSError:
+        return ""
+
+
+# A free key is available at omdbapi.com/apikey.aspx
+API_KEY = _default_key()
 
 def fetch_movie_data(title):
 

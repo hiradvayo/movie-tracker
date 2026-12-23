@@ -6,6 +6,7 @@ name: Publish the web app
 # Optional cloud accounts: add two repository VARIABLES (Settings > Secrets and
 # variables > Actions > Variables): SUPABASE_URL and SUPABASE_ANON_KEY. Both are
 # public values. Leave them out and the app keeps each profile on the device.
+# Optional: a repository variable OMDB_API_KEY is built into the app as its default OMDb key.
 
 on:
   push:
@@ -35,14 +36,17 @@ jobs:
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          OMDB_API_KEY: ${{ vars.OMDB_API_KEY }}
         run: |
           python3 - <<'PY'
           import json, os
           url, key = os.environ.get("SUPABASE_URL", "").strip(), os.environ.get("SUPABASE_ANON_KEY", "").strip()
+          omdb = os.environ.get("OMDB_API_KEY", "").strip()
           open("web/js/config.js", "w").write(
-              "// Written by the deploy workflow.\n"
-              f"export const CLOUD = {{ url: {json.dumps(url)}, anonKey: {json.dumps(key)} }};\n")
-          print("cloud accounts:", "ON" if url and key else "off (profiles stay on the device)")
+              "// Written by the workflow.\n"
+              f"export const CLOUD = {{ url: {json.dumps(url)}, anonKey: {json.dumps(key)} }};\n"
+              f"export const OMDB_DEFAULT_KEY = {json.dumps(omdb)};\n")
+          print("cloud accounts:", "ON" if url and key else "off", "| built-in OMDb key:", "yes" if omdb else "no")
           PY
 
       - uses: actions/configure-pages@v5

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.3
+- A default OMDb key can be built into releases (repository variable `OMDB_API_KEY`), so "Fill from OMDb" and posters work with no setup. People can still save their own key (phone: Profile screen; PC: `OMDB_API_KEY` environment variable), which takes priority. The key is never stored in this repository's source code
+
 ## 1.1.2
 - **Posters now travel with your data.** A plain `movies.json` only holds poster file names, so importing it showed no pictures. Now:
   - after importing a plain `movies.json`, missing posters are looked up on OMDb automatically (needs your free OMDb key)

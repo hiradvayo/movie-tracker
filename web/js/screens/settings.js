@@ -9,25 +9,25 @@ import * as cloud from "../cloud.js";
 import * as sync from "../sync.js";
 import { tabShell } from "../shell.js";
 
-export const APP_VERSION = "1.1.2";
+export const APP_VERSION = "1.1.3";
 
 export function renderSettings(root, { onLogout }) {
   const profile = state.profile;
 
   // ---- OMDb key
   const keyInput = h("input", {
-    class: "input", value: store.settings.omdbKey, autocomplete: "off", autocapitalize: "off",
-    spellcheck: "false", "aria-label": "OMDb API key", placeholder: "Paste your key here",
+    class: "input", value: store.settings.ownKey, autocomplete: "off", autocapitalize: "off",
+    spellcheck: "false", "aria-label": "OMDb API key", placeholder: store.settings.omdbKey ? "Built-in key in use" : "Paste your key here",
   });
   const keyCard = h("section", { class: "settings-card" },
     h("h3", {}, "OMDb key"),
-    h("p", {}, "Needed for \"Fill from OMDb\". It is free: ",
+    h("p", {}, "Used by \"Fill from OMDb\" and for posters. A shared key is built into the app; if lookups ever stop working, or you want your own allowance, save your own. It is free: ",
       h("a", { href: "https://www.omdbapi.com/apikey.aspx", target: "_blank", rel: "noopener noreferrer" }, "get a key at omdbapi.com"),
       ". It is kept on this phone only."),
     keyInput,
     h("button", { type: "button", class: "btn block", style: { marginTop: "10px" }, onclick: () => {
       store.settings.omdbKey = keyInput.value;
-      toast(keyInput.value.trim() ? "Key saved" : "Key removed");
+      toast(keyInput.value.trim() ? "Key saved" : "Using the built-in key");
     } }, "Save key")
   );
 

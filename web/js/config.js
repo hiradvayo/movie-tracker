@@ -13,3 +13,9 @@ export const CLOUD = {
   url: "",      // for example "https://abcdefgh.supabase.co"
   anonKey: "",  // the "anon public" key from Supabase > Project Settings > API
 };
+
+// An OMDb key built into the app, so "Fill from OMDb" works the first time without any setup.
+// People can still save their own key on the Profile screen, which then takes over.
+// Anyone who can install the app can read this value, so use a free key you can replace
+// at omdbapi.com. (Public repository: this stays empty here and is added when a release is built.)
+export const OMDB_DEFAULT_KEY = "";

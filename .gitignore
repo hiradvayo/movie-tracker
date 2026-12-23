@@ -13,6 +13,7 @@ damaged_*
 !desktop/tests/fixtures/**
 
 # --- secrets ---
+desktop/omdb_key.txt
 *.jks
 *.keystore
 keystore.properties

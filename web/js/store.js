@@ -9,6 +9,7 @@
 // the phone's files.
 
 import { normalize, titleKey } from "./movies.js";
+import { OMDB_DEFAULT_KEY } from "./config.js";
 
 const DB_NAME = "movie-tracker";
 const DB_VERSION = 1;
@@ -270,8 +271,11 @@ export async function deleteMovie(profileId, title) {
 // -------------------------------------------------------------------- settings
 
 export const settings = {
-  get omdbKey() { return localStorage.getItem("omdbKey") || ""; },
-  set omdbKey(value) { localStorage.setItem("omdbKey", String(value).trim()); },
+  /** The key to use: the person's own if they saved one, otherwise the one built into the app. */
+  get omdbKey() { return localStorage.getItem("omdbKey") || OMDB_DEFAULT_KEY; },
+  /** Only a key the person saved themselves ("" when they rely on the built-in one). */
+  get ownKey() { return localStorage.getItem("omdbKey") || ""; },
+  set omdbKey(value) { String(value).trim() ? localStorage.setItem("omdbKey", String(value).trim()) : localStorage.removeItem("omdbKey"); },
 };
 
 /** Stay logged in until the app is closed (sessionStorage is cleared then). */

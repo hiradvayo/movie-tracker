@@ -30,22 +30,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Write the built-in settings (cloud accounts, OMDb key)
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          OMDB_API_KEY: ${{ vars.OMDB_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          url, key = os.environ.get("SUPABASE_URL", "").strip(), os.environ.get("SUPABASE_ANON_KEY", "").strip()
+          omdb = os.environ.get("OMDB_API_KEY", "").strip()
+          open("web/js/config.js", "w").write(
+              "// Written by the workflow.\n"
+              f"export const CLOUD = {{ url: {json.dumps(url)}, anonKey: {json.dumps(key)} }};\n"
+              f"export const OMDB_DEFAULT_KEY = {json.dumps(omdb)};\n")
+          print("cloud accounts:", "ON" if url and key else "off", "| built-in OMDb key:", "yes" if omdb else "no")
+          PY
+          [ -n "$OMDB_API_KEY" ] && printf '%s' "$OMDB_API_KEY" > desktop/omdb_key.txt || true
+
       - name: Package the PC app and the web app
         run: |
           mkdir -p dist
           (cd desktop && zip -qr "../dist/MovieTracker-Desktop-$TAG.zip" . -x "tests/*" "__pycache__/*" "*.pyc")
           (cd web && zip -qr "../dist/MovieTracker-Web-$TAG.zip" .)
-
-      - name: Write the cloud settings into the app (if configured)
-        env:
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
-        run: |
-          python3 - <<'PY'
-          import json, os
-          url, key = os.environ.get("SUPABASE_URL", "").strip(), os.environ.get("SUPABASE_ANON_KEY", "").strip()
-          open("web/js/config.js", "w").write(f"export const CLOUD = {{ url: {json.dumps(url)}, anonKey: {json.dumps(key)} }};\n")
-          PY
 
       - uses: actions/setup-java@v4
         if: env.HAS_KEY == 'true'

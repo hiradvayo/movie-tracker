@@ -53,7 +53,11 @@ function friendly(status, body) {
   return raw || "Something went wrong. Please try again.";
 }
 
-async function request(path, { method = "GET", body, token = CLOUD.anonKey, headers = {} } = {}) {
+// Old-style keys ("eyJ...") are JWTs and are also sent as the bearer token. The newer
+// "sb_publishable_..." keys are not JWTs: they go in the apikey header only.
+const anonIsJwt = CLOUD.anonKey.startsWith("eyJ");
+
+async function request(path, { method = "GET", body, token = anonIsJwt ? CLOUD.anonKey : "", headers = {} } = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
@@ -64,7 +68,7 @@ async function request(path, { method = "GET", body, token = CLOUD.anonKey, head
       signal: controller.signal,
       headers: {
         apikey: CLOUD.anonKey,
-        Authorization: `Bearer ${token}`,
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
         ...headers,
       },

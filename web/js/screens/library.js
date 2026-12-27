@@ -1,5 +1,6 @@
 // The main screen: search, filter, sort and the poster grid.
 import { h, debounce } from "../util.js";
+import { t } from "../i18n.js";
 import { poster, chips, chooseSheet } from "../ui.js";
 import { FILTERS, SORTS, view } from "../movies.js";
 import { state, toggleFavorite } from "../state.js";
@@ -14,11 +15,11 @@ export function renderLibrary(root) {
   const scroller = h("div", { class: "scroll" }, grid, emptyBox);
 
   // ---- search
-  const clear = h("button", { type: "button", class: "clear", "aria-label": "Clear search", hidden: !ui.query,
+  const clear = h("button", { type: "button", class: "clear", "aria-label": t("Clear search"), hidden: !ui.query,
     onclick: () => { search.value = ""; ui.query = ""; clear.hidden = true; draw(); search.focus(); } }, "✕");
 
   const search = h("input", {
-    type: "search", placeholder: "Search movies...", "aria-label": "Search movies",
+    type: "search", placeholder: t("Search movies..."), "aria-label": t("Search movies"),
     value: ui.query, autocomplete: "off", enterkeyhint: "search", dir: "auto",
   });
 
@@ -27,9 +28,9 @@ export function renderLibrary(root) {
 
   // ---- filter and sort
   const filterChips = chips(FILTERS, ui.filter, (value) => { ui.filter = value; draw(); });
-  const sortButton = h("button", { type: "button", class: "sort-btn", "aria-label": "Sort",
+  const sortButton = h("button", { type: "button", class: "sort-btn", "aria-label": t("Sort"),
     onclick: async () => {
-      const choice = await chooseSheet("Sort by", SORTS, ui.sort);
+      const choice = await chooseSheet(t("Sort by"), SORTS, ui.sort);
       if (choice) { ui.sort = choice; updateSortLabel(); draw(); }
     } });
 
@@ -50,24 +51,24 @@ export function renderLibrary(root) {
   function card(movie) {
     const favorite = h("button", {
       type: "button", class: `heart ${movie.Favorite ? "on" : ""}`.trim(),
-      "aria-label": movie.Favorite ? "Remove from favorites" : "Add to favorites",
+      "aria-label": movie.Favorite ? t("Remove from favorites") : t("Add to favorites"),
       onclick: async (event) => {
         event.stopPropagation();
         const on = await toggleFavorite(movie.Title);
         favorite.classList.toggle("on", on);
         favorite.textContent = on ? "♥" : "♡";
-        favorite.setAttribute("aria-label", on ? "Remove from favorites" : "Add to favorites");
+        favorite.setAttribute("aria-label", on ? t("Remove from favorites") : t("Add to favorites"));
         if (ui.filter !== "All") draw();
       },
     }, movie.Favorite ? "♥" : "♡");
 
     const genre = String(movie.Genre || "").split(",")[0].trim();
-    const sub = [movie.Year, genre].filter(Boolean).join(" • ");
+    const sub = [movie.Year, t(genre)].filter(Boolean).join(" • ");
 
     const open = () => { ui.scroll = scroller.scrollTop; go(`/movie/${encodeURIComponent(movie.Title)}`); };
 
     return h("article", { role: "listitem" },
-      h("div", { class: "card", tabindex: "0", role: "button", "aria-label": `Open ${movie.Title}`,
+      h("div", { class: "card", tabindex: "0", role: "button", "aria-label": t("Open {title}", { title: movie.Title }),
         onclick: open, onkeydown: (event) => { if (event.key === "Enter") open(); } },
         poster(movie),
         favorite,
@@ -76,7 +77,7 @@ export function renderLibrary(root) {
           h("div", { class: "card-sub", dir: "auto" }, sub || " "),
           h("div", { class: "card-pills" },
             movie.IMDB ? h("span", { class: "pill" }, `IMDB ${movie.IMDB}`) : null,
-            movie.status ? h("span", { class: "pill status" }, movie.status) : null
+            movie.status ? h("span", { class: "pill status" }, t(movie.status)) : null
           )
         )
       )
@@ -87,7 +88,7 @@ export function renderLibrary(root) {
     const shown = view(state.movies, ui);
     const watched = state.movies.filter((m) => m.status === "Saw").length;
     const count = state.movies.length;
-    subtitle.textContent = `${count} ${count === 1 ? "title" : "titles"}  •  ${watched} watched`;
+    subtitle.textContent = t(count === 1 ? "{count} title  •  {watched} watched" : "{count} titles  •  {watched} watched", { count, watched });
 
     grid.replaceChildren(...shown.map(card));
     grid.hidden = shown.length === 0;
@@ -96,21 +97,21 @@ export function renderLibrary(root) {
     if (!state.movies.length) {
       emptyBox.replaceChildren(
         h("div", { class: "big", "aria-hidden": "true" }, "🎬"),
-        h("strong", {}, "Your library is empty"),
-        "Tap + to add your first movie or series."
+        h("strong", {}, t("Your library is empty")),
+        t("Tap + to add your first movie or series.")
       );
     } else if (!shown.length) {
       emptyBox.replaceChildren(
         h("div", { class: "big", "aria-hidden": "true" }, "🔎"),
-        h("strong", {}, "Nothing matches"),
-        "Try a different search or filter."
+        h("strong", {}, t("Nothing matches")),
+        t("Try a different search or filter.")
       );
     }
   }
 
   scroller.addEventListener("scroll", () => { ui.scroll = scroller.scrollTop; }, { passive: true });
 
-  const fab = h("button", { type: "button", class: "fab", "aria-label": "Add a movie", onclick: () => go("/add") }, "+");
+  const fab = h("button", { type: "button", class: "fab", "aria-label": t("Add a movie"), onclick: () => go("/add") }, "+");
 
   draw();
   tabShell(root, "library", [top, scroller, fab]);

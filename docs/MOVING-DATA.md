@@ -1,3 +1,5 @@
+**English** · [فارسی](MOVING-DATA.fa.md)
+
 # Moving your movies between devices
 
 The easiest way is [cloud accounts](CLOUD-ACCOUNTS.md): sign in and everything, posters included, is there.

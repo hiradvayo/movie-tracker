@@ -1,3 +1,5 @@
+**English** · [فارسی](IPHONE.fa.md)
+
 # Movie Tracker on iPhone
 
 There is no App Store app. The phone app is a **web app** that you add to the Home Screen; it then opens full

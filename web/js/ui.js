@@ -1,5 +1,6 @@
 // Reusable interface pieces: poster, chips, half-star rating, dialogs, toasts.
 import { h, avatarColor, initial } from "./util.js";
+import { t } from "./i18n.js";
 
 // -------------------------------------------------------------------- poster
 
@@ -13,7 +14,7 @@ export function poster(movie, className = "") {
   const src = String(movie.Poster || "");
 
   if (src.startsWith("data:") || /^https?:\/\//.test(src)) {
-    const img = h("img", { src, alt: `Poster of ${movie.Title}`, loading: "lazy", decoding: "async" });
+    const img = h("img", { src, alt: t("Poster of {title}", { title: movie.Title }), loading: "lazy", decoding: "async" });
     img.addEventListener("error", fallback, { once: true });
     box.append(img);
   } else {
@@ -180,7 +181,7 @@ function closeOverlay(layer) {
 }
 
 /** Ask a yes/no question. Resolves to true or false. */
-export function confirmDialog(title, message, { confirmText = "OK", danger = false } = {}) {
+export function confirmDialog(title, message, { confirmText = t("OK"), danger = false } = {}) {
   return new Promise((resolve) => {
     let layer;
     const finish = (answer) => { closeOverlay(layer); resolve(answer); };
@@ -190,7 +191,7 @@ export function confirmDialog(title, message, { confirmText = "OK", danger = fal
         h("h2", {}, title),
         h("p", {}, message),
         h("div", { class: "dialog-actions" },
-          h("button", { type: "button", class: "btn", onclick: () => finish(false) }, "Cancel"),
+          h("button", { type: "button", class: "btn", onclick: () => finish(false) }, t("Cancel")),
           h("button", { type: "button", class: `btn ${danger ? "danger" : "primary"}`, onclick: () => finish(true) }, confirmText)
         )
       )
@@ -234,7 +235,7 @@ export function formDialog(title, message, fields, submitText, onSubmit, { dange
         fieldRows,
         error,
         h("div", { class: "dialog-actions" },
-          h("button", { type: "button", class: "btn", onclick: () => finish(false) }, "Cancel"),
+          h("button", { type: "button", class: "btn", onclick: () => finish(false) }, t("Cancel")),
           h("button", { type: "button", class: `btn ${danger ? "danger" : "primary"}`, onclick: submit }, submitText)
         )
       )
@@ -284,24 +285,24 @@ export function chooseMatch({ name, first, loadMore, isTaken }) {
 
     const list = h("div", { class: "results" });
     const summary = h("p", { class: "results-summary" });
-    const moreButton = h("button", { type: "button", class: "btn block", onclick: () => more() }, "Show more results");
+    const moreButton = h("button", { type: "button", class: "btn block", onclick: () => more() }, t("Show more results"));
 
     function row(match) {
       const kind = String(match.Type || "");
-      const details = [match.Year, kind.charAt(0).toUpperCase() + kind.slice(1)].filter(Boolean).join(" • ");
+      const details = [match.Year, t(kind.charAt(0).toUpperCase() + kind.slice(1))].filter(Boolean).join(" • ");
 
       return h("button", { type: "button", class: "result", onclick: () => finish(match) },
         poster({ Poster: match.Poster, Title: match.Title }, "thumb"),
         h("div", { class: "result-text" },
           h("strong", { dir: "auto" }, match.Title),
           h("span", {}, details),
-          isTaken(match.Title) ? h("em", {}, "Already in your library (the year will be added)") : null
+          isTaken(match.Title) ? h("em", {}, t("Already in your library (the year will be added)")) : null
         )
       );
     }
 
     function update() {
-      summary.textContent = `${total} matches for \u201c${name}\u201d. Showing ${shown}, the best-known first.`;
+      summary.textContent = t("{total} matches for \u201c{name}\u201d. Showing {shown}, the best-known first.", { total, name, shown });
       moreButton.hidden = shown >= total;
     }
 
@@ -314,15 +315,15 @@ export function chooseMatch({ name, first, loadMore, isTaken }) {
     async function more() {
       if (loading) return;
       loading = true;
-      moreButton.textContent = "Loading...";
+      moreButton.textContent = t("Loading...");
 
       const result = await loadMore(page + 1);
 
       loading = false;
-      moreButton.textContent = "Show more results";
+      moreButton.textContent = t("Show more results");
 
       if (!result) {
-        summary.textContent = "Could not load more. Please try again.";
+        summary.textContent = t("Could not load more. Please try again.");
         return;
       }
 
@@ -333,11 +334,11 @@ export function chooseMatch({ name, first, loadMore, isTaken }) {
 
     layer = overlay(
       h("div", { class: "sheet tall", role: "dialog", "aria-modal": "true" },
-        h("h2", {}, "Which one?"),
+        h("h2", {}, t("Which one?")),
         summary,
         list,
         moreButton,
-        h("button", { type: "button", class: "btn block", style: { marginTop: "10px" }, onclick: () => finish(null) }, "Cancel")
+        h("button", { type: "button", class: "btn block", style: { marginTop: "10px" }, onclick: () => finish(null) }, t("Cancel"))
       )
     );
 

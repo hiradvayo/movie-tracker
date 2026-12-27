@@ -10,6 +10,7 @@
 
 import { normalize, titleKey } from "./movies.js";
 import { OMDB_DEFAULT_KEY } from "./config.js";
+import { t } from "./i18n.js";
 
 const DB_NAME = "movie-tracker";
 const DB_VERSION = 1;
@@ -57,7 +58,7 @@ async function transaction(storeNames, mode, work) {
 
     tx.oncomplete = () => resolve(result);
     tx.onerror = () => reject(tx.error);
-    tx.onabort = () => reject(tx.error || new StoreError("The change was cancelled."));
+    tx.onabort = () => reject(tx.error || new StoreError(t("The change was cancelled.")));
   });
 }
 
@@ -88,7 +89,7 @@ const fromHex = (hex) => new Uint8Array(hex.match(/../g).map((byte) => parseInt(
 
 async function hashPassword(password, saltBytes, iterations = ITERATIONS) {
   if (!globalThis.crypto || !crypto.subtle) {
-    throw new StoreError("Passwords need a secure page. Open the app from its https:// address.");
+    throw new StoreError(t("Passwords need a secure page. Open the app from its https:// address."));
   }
 
   const key = await crypto.subtle.importKey(
@@ -109,18 +110,18 @@ function sameText(a, b) {
 
 export function validateName(name) {
   const trimmed = String(name ?? "").trim();
-  if (trimmed.length < 2) return "Name must be at least 2 characters.";
-  if (trimmed.length > 24) return "Name can be at most 24 characters.";
+  if (trimmed.length < 2) return t("Name must be at least 2 characters.");
+  if (trimmed.length > 24) return t("Name can be at most 24 characters.");
   if (!/^[\p{L}\p{N}_][\p{L}\p{N}_ \-]*$/u.test(trimmed)) {
-    return "Use letters, numbers, spaces, - and _ only.";
+    return t("Use letters, numbers, spaces, - and _ only.");
   }
   return "";
 }
 
 export function validatePassword(password) {
   const value = String(password ?? "");
-  if (value.length < MIN_PASSWORD_LENGTH) return `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`;
-  if (value.length > 128) return "Password can be at most 128 characters.";
+  if (value.length < MIN_PASSWORD_LENGTH) return t("Password must be at least {n} characters.", { n: MIN_PASSWORD_LENGTH });
+  if (value.length > 128) return t("Password can be at most 128 characters.");
   return "";
 }
 
@@ -147,7 +148,7 @@ export async function createProfile(name, password) {
   const existing = await listProfiles();
 
   if (existing.some((p) => p.name.toLowerCase() === trimmed.toLowerCase())) {
-    throw new StoreError(`A profile named '${trimmed}' already exists.`);
+    throw new StoreError(t("A profile named '{name}' already exists.", { name: trimmed }));
   }
 
   const salt = crypto.getRandomValues(new Uint8Array(16));
@@ -190,7 +191,7 @@ export async function changePassword(id, oldPassword, newPassword) {
   const record = await getRecord(id);
 
   if (!record || !(await passwordMatches(record, oldPassword))) {
-    throw new StoreError("The current password is wrong.");
+    throw new StoreError(t("The current password is wrong."));
   }
 
   const problem = validatePassword(newPassword);
@@ -209,7 +210,7 @@ export async function deleteProfile(id, password) {
   const record = await getRecord(id);
 
   if (!record || !(await passwordMatches(record, password))) {
-    throw new StoreError("That password is not right.");
+    throw new StoreError(t("That password is not right."));
   }
 
   await transaction(["profiles", "movies"], "readwrite", async ({ profiles, movies }) => {

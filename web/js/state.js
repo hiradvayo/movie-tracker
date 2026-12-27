@@ -1,6 +1,7 @@
 // The app's shared state: who is logged in and their movies.
 import * as store from "./store.js";
 import * as sync from "./sync.js";
+import { t } from "./i18n.js";
 import { check, normalize, tidy, titleKey } from "./movies.js";
 
 export const state = {
@@ -35,7 +36,7 @@ function push(change) {
   sync.flush(state.profile.id).catch(() => {});
 }
 
-const message = (error) => (error instanceof store.StoreError ? error.message : "Could not save. Please try again.");
+const message = (error) => (error instanceof store.StoreError ? error.message : t("Could not save. Please try again."));
 
 /** Add a movie. Returns "" on success, otherwise a message to show. */
 export async function addMovie(input) {

@@ -1,5 +1,6 @@
 // Add a movie, or edit one. One form for both.
 import { h } from "../util.js";
+import { t } from "../i18n.js";
 import { poster, chips, starRating, toast, chooseMatch } from "../ui.js";
 import { STATUS_LABELS, STATUSES, TYPE_LABELS, emptyMovie, movieFromOmdb, normalize } from "../movies.js";
 import { addMovie, findMovie, updateMovie } from "../state.js";
@@ -12,7 +13,7 @@ export function renderForm(root, mode, title) {
   const original = editing ? findMovie(title) : null;
 
   if (editing && !original) {
-    toast("That movie is no longer in your library.");
+    toast(t("That movie is no longer in your library."));
     replace("/");
     return;
   }
@@ -29,15 +30,15 @@ export function renderForm(root, mode, title) {
     return { input, field: h("label", { class: "field" }, h("span", {}, label), input) };
   };
 
-  const titleField = text("Title", "Title *", { words: true });
-  const yearField = text("Year", "Year", { numeric: true });
-  const runtimeField = text("Runtime", "Runtime (e.g. 120)", { numeric: true });
-  const genreField = text("Genre", "Genre (separate with commas)", { words: true });
-  const directorField = text("Director", "Director", { words: true });
-  const imdbField = text("IMDB", "IMDb (0 - 10)", { numeric: true });
-  const rottenField = text("Rotten Tomatoes", "Rotten Tomatoes (0 - 100)", { numeric: true });
-  const seasonField = text("season", "Season", { numeric: true });
-  const episodeField = text("episode", "Episode", { numeric: true });
+  const titleField = text("Title", t("Title *"), { words: true });
+  const yearField = text("Year", t("Year"), { numeric: true });
+  const runtimeField = text("Runtime", t("Runtime (e.g. 120)"), { numeric: true });
+  const genreField = text("Genre", t("Genre (separate with commas)"), { words: true });
+  const directorField = text("Director", t("Director"), { words: true });
+  const imdbField = text("IMDB", t("IMDb (0 - 10)"), { numeric: true });
+  const rottenField = text("Rotten Tomatoes", t("Rotten Tomatoes (0 - 100)"), { numeric: true });
+  const seasonField = text("season", t("Season"), { numeric: true });
+  const episodeField = text("episode", t("Episode"), { numeric: true });
 
   const seriesBox = h("div", { class: "field-row" }, seasonField.field, episodeField.field);
   const typeChips = chips(
@@ -49,7 +50,7 @@ export function renderForm(root, mode, title) {
   const statusChips = chips(STATUSES.map((s) => [s, STATUS_LABELS[s]]), draft.status, (value) => { draft.status = value; });
 
   // personal rating: half stars plus an exact number box that stay in step
-  const ratingBox = h("input", { class: "input", inputmode: "decimal", "aria-label": "Rating number", value: draft["Personal Rating"] });
+  const ratingBox = h("input", { class: "input", inputmode: "decimal", "aria-label": t("Rating number"), value: draft["Personal Rating"] });
   const stars = starRating(parseFloat(draft["Personal Rating"]) || 0, (points) => { ratingBox.value = points.toFixed(1); });
   ratingBox.addEventListener("input", () => {
     const number = parseFloat(String(ratingBox.value).replace(",", "."));
@@ -58,7 +59,7 @@ export function renderForm(root, mode, title) {
 
   const favorite = h("button", { type: "button", class: "btn toggle-heart", onclick: () => { draft.Favorite = !draft.Favorite; drawFavorite(); } });
   const drawFavorite = () => {
-    favorite.textContent = draft.Favorite ? "❤️  Favorite" : "♡  Add to favorites";
+    favorite.textContent = draft.Favorite ? t("❤️  Favorite") : t("♡  Add to favorites");
     favorite.classList.toggle("primary", draft.Favorite);
   };
   drawFavorite();
@@ -76,25 +77,25 @@ export function renderForm(root, mode, title) {
       draft.Poster = await imageToDataUrl(file);
       drawPoster();
     } catch {
-      showError("That picture could not be read.");
+      showError(t("That picture could not be read."));
     }
     photo.value = "";
   });
 
-  const removePoster = h("button", { type: "button", class: "btn", onclick: () => { draft.Poster = ""; drawPoster(); } }, "Remove poster");
+  const removePoster = h("button", { type: "button", class: "btn", onclick: () => { draft.Poster = ""; drawPoster(); } }, t("Remove poster"));
 
-  const fillButton = h("button", { type: "button", class: "btn primary", onclick: () => fill() }, "🔍  Fill from OMDb");
+  const fillButton = h("button", { type: "button", class: "btn primary", onclick: () => fill() }, t("🔍  Fill from OMDb"));
   let busy = false;
 
   async function fill() {
     if (busy) return;
 
     const name = titleField.input.value.trim();
-    if (!name) return showError("Type a title first, then press Fill from OMDb.");
+    if (!name) return showError(t("Type a title first, then press Fill from OMDb."));
 
     showError("");
     busy = true;
-    fillButton.textContent = "Searching...";
+    fillButton.textContent = t("Searching...");
 
     try {
       const key = settings.omdbKey;
@@ -106,7 +107,7 @@ export function renderForm(root, mode, title) {
       let match = search.results[0];
 
       if (search.results.length > 1) {
-        fillButton.textContent = "Choose one...";
+        fillButton.textContent = t("Choose one...");
         match = await chooseMatch({
           name,
           first: search,
@@ -120,7 +121,7 @@ export function renderForm(root, mode, title) {
         if (!match) return;   // cancelled: leave the form alone
       }
 
-      fillButton.textContent = "Loading...";
+      fillButton.textContent = t("Loading...");
       const details = await lookupById(match.imdbID, key);
 
       if (details.status !== "ok") return showError(LOOKUP_MESSAGES[details.status] || LOOKUP_MESSAGES.error);
@@ -145,14 +146,14 @@ export function renderForm(root, mode, title) {
       seriesBox.hidden = found.Movie_type !== "series";
 
       // keep the poster on the phone; if the download fails, keep the web address
-      fillButton.textContent = "Saving poster...";
+      fillButton.textContent = t("Saving poster...");
       draft.Poster = (await downloadPoster(found.Poster)) || found.Poster;
       drawPoster();
 
-      if (renamed) showError(`'${original}' is already in your collection, so the year was added to the title.`);
+      if (renamed) showError(t("'{title}' is already in your collection, so the year was added to the title.", { title: original }));
     } finally {
       busy = false;
-      fillButton.textContent = "🔍  Fill from OMDb";
+      fillButton.textContent = t("🔍  Fill from OMDb");
     }
   }
 
@@ -182,14 +183,14 @@ export function renderForm(root, mode, title) {
       const problem = editing ? await updateMovie(original.Title, movie) : await addMovie(movie);
       if (problem) return showError(problem);
 
-      toast(editing ? "Saved" : "Added to your library");
+      toast(editing ? t("Saved") : t("Added to your library"));
       replace(editing ? `/movie/${encodeURIComponent(movie.Title.trim())}` : "/");
     } finally {
       saveButton.disabled = false;
     }
   }
 
-  const saveButton = h("button", { type: "button", class: "btn primary", onclick: save }, editing ? "✓ Save changes" : "✓ Add movie");
+  const saveButton = h("button", { type: "button", class: "btn primary", onclick: save }, editing ? t("✓ Save changes") : t("✓ Add movie"));
 
   const body = h("div", { class: "scroll" },
     h("div", { class: "page" },
@@ -197,25 +198,25 @@ export function renderForm(root, mode, title) {
         posterSlot,
         h("div", { class: "form-poster-actions" },
           editing ? null : fillButton,
-          editing ? null : h("p", { class: "hint" }, "Looks up the details and saves the poster."),
-          h("button", { type: "button", class: "btn", onclick: () => photo.click() }, "🖼  Choose photo"),
+          editing ? null : h("p", { class: "hint" }, t("Looks up the details and saves the poster.")),
+          h("button", { type: "button", class: "btn", onclick: () => photo.click() }, t("🖼  Choose photo")),
           removePoster,
           photo
         )
       ),
 
       titleField.field,
-      h("div", { class: "field" }, h("span", {}, "Type"), typeChips),
+      h("div", { class: "field" }, h("span", {}, t("Type")), typeChips),
       h("div", { class: "field-row" }, yearField.field, runtimeField.field),
       genreField.field,
       directorField.field,
       seriesBox,
 
-      h("div", { class: "section-title" }, "RATINGS"),
+      h("div", { class: "section-title" }, t("RATINGS")),
       h("div", { class: "field-row" }, imdbField.field, rottenField.field),
-      h("div", { class: "field" }, h("span", {}, "Your rating"), h("div", { class: "rating-row" }, stars, ratingBox)),
+      h("div", { class: "field" }, h("span", {}, t("Your rating")), h("div", { class: "rating-row" }, stars, ratingBox)),
 
-      h("div", { class: "section-title" }, "STATUS"),
+      h("div", { class: "section-title" }, t("STATUS")),
       statusChips,
       h("div", { style: { height: "16px" } }),
       favorite
@@ -224,11 +225,11 @@ export function renderForm(root, mode, title) {
 
   const footer = h("div", { class: "form-footer" },
     error,
-    h("button", { type: "button", class: "btn", onclick: () => history.length > 1 ? history.back() : go("/") }, "Cancel"),
+    h("button", { type: "button", class: "btn", onclick: () => history.length > 1 ? history.back() : go("/") }, t("Cancel")),
     saveButton
   );
 
-  pageShell(root, editing ? `Edit — ${original.Title}` : "Add Movie", [body, footer]);
+  pageShell(root, editing ? t("Edit — {title}", { title: original.Title }) : t("Add Movie"), [body, footer]);
 
   if (!editing) titleField.input.focus();
 }

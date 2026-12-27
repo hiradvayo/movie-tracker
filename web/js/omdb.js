@@ -1,5 +1,7 @@
 // Looking a movie up on OMDb, and saving its poster on the phone.
 
+import { t } from "./i18n.js";
+
 const TIMEOUT_MS = 10_000;
 
 async function fetchWithTimeout(url, options = {}, timeout = TIMEOUT_MS) {
@@ -49,13 +51,13 @@ export async function lookup(title, apiKey) {
 }
 
 export const LOOKUP_MESSAGES = {
-  nokey: "Add your OMDb key first (Profile → OMDb key). It is free at omdbapi.com.",
-  badkey: "OMDb did not accept that key. Check it on the Profile screen.",
-  notfound: "No movie was found with that title. Please check the spelling and try again.",
-  offline: "Please check your internet connection.",
-  timeout: "The server didn't respond.",
-  toomany: "Too many matches. Type more of the title.",
-  error: "Something went wrong.",
+  nokey: t("Add your OMDb key first (Profile → OMDb key). It is free at omdbapi.com."),
+  badkey: t("OMDb did not accept that key. Check it on the Profile screen."),
+  notfound: t("No movie was found with that title. Please check the spelling and try again."),
+  offline: t("Please check your internet connection."),
+  timeout: t("The server didn't respond."),
+  toomany: t("Too many matches. Type more of the title."),
+  error: t("Something went wrong."),
 };
 
 /** Shrink an image file or blob to at most `maxSide` pixels and return a JPEG data URL. */

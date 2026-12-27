@@ -1,3 +1,5 @@
+**English** · [فارسی](ANDROID.fa.md)
+
 # Movie Tracker on Android
 
 Two ways, same app:

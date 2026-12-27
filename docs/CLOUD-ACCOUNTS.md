@@ -1,3 +1,5 @@
+**English** · [فارسی](CLOUD-ACCOUNTS.fa.md)
+
 # Cloud accounts (optional)
 
 Without this, each phone keeps its own profiles and movies. With it, people **sign in with an email and

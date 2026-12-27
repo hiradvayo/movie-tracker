@@ -1,5 +1,6 @@
 // Navigation helpers and the bottom tab bar.
 import { h } from "./util.js";
+import { t, isRtl } from "./i18n.js";
 
 export function go(path) {
   location.hash = `#${path}`;
@@ -16,14 +17,14 @@ export function back() {
 }
 
 const TABS = [
-  ["library", "/", "🎬", "Library"],
-  ["stats", "/stats", "📊", "Stats"],
-  ["settings", "/settings", "👤", "Profile"],
+  ["library", "/", "🎬", t("Library")],
+  ["stats", "/stats", "📊", t("Stats")],
+  ["settings", "/settings", "👤", t("Profile")],
 ];
 
 /** A main screen with the bottom tab bar. `content` is a list of elements. */
 export function tabShell(root, active, content) {
-  const nav = h("nav", { class: "nav", "aria-label": "Main" },
+  const nav = h("nav", { class: "nav", "aria-label": t("Main") },
     TABS.map(([id, path, icon, label]) =>
       h("a", { href: `#${path}`, class: id === active ? "on" : "", "aria-current": id === active ? "page" : null },
         h("span", { class: "icon", "aria-hidden": "true" }, icon), label)
@@ -36,7 +37,7 @@ export function tabShell(root, active, content) {
 /** A secondary screen with a back arrow and a title (no tab bar). */
 export function pageShell(root, title, content, { actions = [] } = {}) {
   const bar = h("header", { class: "pagebar" },
-    h("button", { type: "button", class: "icon-btn", "aria-label": "Back", onclick: back }, "←"),
+    h("button", { type: "button", class: "icon-btn", "aria-label": t("Back"), onclick: back }, isRtl() ? "→" : "←"),
     h("h1", {}, title),
     ...actions
   );

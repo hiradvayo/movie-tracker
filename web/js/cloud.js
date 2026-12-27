@@ -2,6 +2,7 @@
 // No library is needed. Everything here fails with a CloudError whose message
 // is safe to show to the person using the app.
 import { CLOUD } from "./config.js";
+import { t } from "./i18n.js";
 
 export const enabled = Boolean(CLOUD.url && CLOUD.anonKey);
 
@@ -42,15 +43,15 @@ function friendly(status, body) {
   const raw = String(body?.error_description || body?.msg || body?.message || body?.error || "").trim();
   const text = raw.toLowerCase();
 
-  if (/invalid login credentials/.test(text)) return "Wrong email or password.";
-  if (/already registered|already been registered/.test(text)) return "An account with this email already exists. Try signing in.";
-  if (/email not confirmed/.test(text)) return "Please confirm your email first (check your inbox), then sign in.";
-  if (/password should be at least|weak password/.test(text)) return raw || `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`;
-  if (/valid email|invalid.*email|unable to validate email/.test(text)) return "That email address does not look right.";
-  if (/rate limit|too many/.test(text) || status === 429) return "Too many attempts. Please wait a minute and try again.";
-  if (/signups? (not allowed|are disabled)|signup is disabled/.test(text)) return "New accounts are turned off for this app.";
-  if (status === 401 || status === 403) return "Your session expired. Please sign in again.";
-  return raw || "Something went wrong. Please try again.";
+  if (/invalid login credentials/.test(text)) return t("Wrong email or password.");
+  if (/already registered|already been registered/.test(text)) return t("An account with this email already exists. Try signing in.");
+  if (/email not confirmed/.test(text)) return t("Please confirm your email first (check your inbox), then sign in.");
+  if (/password should be at least|weak password/.test(text)) return t("Password must be at least {n} characters.", { n: MIN_PASSWORD_LENGTH });
+  if (/valid email|invalid.*email|unable to validate email/.test(text)) return t("That email address does not look right.");
+  if (/rate limit|too many/.test(text) || status === 429) return t("Too many attempts. Please wait a minute and try again.");
+  if (/signups? (not allowed|are disabled)|signup is disabled/.test(text)) return t("New accounts are turned off for this app.");
+  if (status === 401 || status === 403) return t("Your session expired. Please sign in again.");
+  return raw || t("Something went wrong. Please try again.");
 }
 
 // Old-style keys ("eyJ...") are JWTs and are also sent as the bearer token. The newer
@@ -75,7 +76,7 @@ async function request(path, { method = "GET", body, token = anonIsJwt ? CLOUD.a
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new CloudError("Could not reach the server. Check your internet connection.", { offline: true });
+    throw new CloudError(t("Could not reach the server. Check your internet connection."), { offline: true });
   } finally {
     clearTimeout(timer);
   }
@@ -100,7 +101,7 @@ function remember(session, fallbackUser) {
 
 /** A valid access token, refreshing it first when it is about to expire. */
 async function accessToken() {
-  if (!auth) throw new CloudError("Please sign in.", { status: 401 });
+  if (!auth) throw new CloudError(t("Please sign in."), { status: 401 });
 
   if (auth.expires_at - 30 > Date.now() / 1000) return auth.access_token;
 
@@ -123,9 +124,9 @@ async function authed(path, options = {}) {
 const cleanEmail = (email) => String(email ?? "").trim().toLowerCase();
 
 export function validateCredentials(email, password) {
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail(email))) return "That email address does not look right.";
-  if (String(password ?? "").length < MIN_PASSWORD_LENGTH) return `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`;
-  if (String(password).length > 72) return "Password can be at most 72 characters.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail(email))) return t("That email address does not look right.");
+  if (String(password ?? "").length < MIN_PASSWORD_LENGTH) return t("Password must be at least {n} characters.", { n: MIN_PASSWORD_LENGTH });
+  if (String(password).length > 72) return t("Password can be at most 72 characters.");
   return "";
 }
 
@@ -141,7 +142,7 @@ export async function signUp(email, password) {
 }
 
 export async function signIn(email, password) {
-  if (!cleanEmail(email) || !password) throw new CloudError("Enter your email and password.");
+  if (!cleanEmail(email) || !password) throw new CloudError(t("Enter your email and password."));
 
   const data = await request("/auth/v1/token?grant_type=password", { method: "POST", body: { email: cleanEmail(email), password } });
   return remember(data);

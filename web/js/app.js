@@ -9,6 +9,8 @@ import { renderDetail } from "./screens/detail.js";
 import { renderForm } from "./screens/form.js";
 import { renderStats } from "./screens/stats.js";
 import { renderSettings } from "./screens/settings.js";
+import { renderHelp } from "./screens/help.js";
+import { t } from "./i18n.js";
 import { replace } from "./shell.js";
 
 const root = document.getElementById("app");
@@ -63,14 +65,15 @@ async function refreshFromCloud() {
 }
 
 function route() {
-  if (!state.profile) return showLogin();
-
   const [name, argument] = parseRoute();
+  if (name === "help") return renderHelp(root);   // readable without signing in
+  if (!state.profile) return showLogin();
 
   switch (name) {
     case "":        return renderLibrary(root);
     case "stats":   return renderStats(root);
     case "settings": return renderSettings(root, { onLogout: logout });
+    case "help":    return renderHelp(root);
     case "movie":   return renderDetail(root, argument);
     case "add":     return renderForm(root, "add");
     case "edit":    return renderForm(root, "edit", argument);

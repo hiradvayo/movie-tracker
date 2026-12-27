@@ -1,3 +1,5 @@
+**English** · [فارسی](SAFETY.fa.md)
+
 # What is public, what is secret
 
 | Item | In this repository? | Notes |

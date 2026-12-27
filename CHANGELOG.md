@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+- **Persian (فارسی) in the phone app**: a language switch on the login and Profile screens, full right-to-left layout, Persian genre names and messages
+- **Built-in help guide** in English and Persian (Profile → Help, or the Help link on the login screen, no account needed)
+- Documentation in both languages: `README.fa.md` and `docs/*.fa.md`; `desktop/README.md` is bilingual and ships inside the PC download
+
 ## 1.1.3
 - A default OMDb key can be built into releases (repository variable `OMDB_API_KEY`), so "Fill from OMDb" and posters work with no setup. People can still save their own key (phone: Profile screen; PC: `OMDB_API_KEY` environment variable), which takes priority. The key is never stored in this repository's source code
 

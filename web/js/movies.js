@@ -1,5 +1,6 @@
 // The movie rules: the same fields and checks as the desktop app.
 import { normalizeDigits, sortNumber } from "./util.js";
+import { t } from "./i18n.js";
 
 export const SCHEMA_KEYS = [
   "Title", "Movie_type", "IMDB", "Rotten Tomatoes", "Personal Rating", "Genre",
@@ -8,9 +9,12 @@ export const SCHEMA_KEYS = [
 
 export const STATUSES = ["Saw", "Watching", "Later", "Dropped"];
 export const STATUS_LABELS = {
-  Saw: "✅ Saw", Watching: "▶ Watching", Later: "⏰ Later", Dropped: "⏹ Dropped",
+  Saw: t("✅ Saw"), Watching: t("▶ Watching"), Later: t("⏰ Later"), Dropped: t("⏹ Dropped"),
 };
-export const TYPE_LABELS = { movie: "Movie", series: "Series", Other: "Other" };
+export const TYPE_LABELS = { movie: t("Movie"), series: t("Series"), Other: t("Other") };
+
+/** The plain name of a status ("Saw" -> "Seen"), for small labels. */
+export const statusName = (status) => t(status);
 
 /** Two titles are "the same" when they match ignoring case and outer spaces. */
 export function titleKey(title) {
@@ -73,34 +77,34 @@ export function tidy(input) {
 export function check(movie, otherKeys) {
   const title = String(movie.Title ?? "").trim();
 
-  if (!title) return "Please enter a title.";
+  if (!title) return t("Please enter a title.");
 
   if (otherKeys.has(titleKey(title))) {
-    return `'${title}' is already in your collection.`;
+    return t("'{title}' is already in your collection.", { title });
   }
 
   const year = String(movie.Year ?? "").trim();
   if (year && !/^\d{4}([-–]\d{0,4})?$/.test(year)) {
-    return "Year must be a 4-digit year, for example 2010.";
+    return t("Year must be a 4-digit year, for example 2010.");
   }
 
   for (const [key, label, high] of [
-    ["IMDB", "IMDb", 10],
-    ["Rotten Tomatoes", "Rotten Tomatoes", 100],
-    ["Personal Rating", "Personal rating", 10],
+    ["IMDB", t("IMDb"), 10],
+    ["Rotten Tomatoes", t("Rotten Tomatoes"), 100],
+    ["Personal Rating", t("Personal rating"), 10],
   ]) {
     const value = String(movie[key] ?? "").trim();
     if (value && value !== "N/A") {
       const number = Number(value);
-      if (!Number.isFinite(number)) return `${label} must be a number.`;
-      if (number < 0 || number > high) return `${label} must be between 0 and ${high}.`;
+      if (!Number.isFinite(number)) return t("{label} must be a number.", { label });
+      if (number < 0 || number > high) return t("{label} must be between 0 and {high}.", { label, high });
     }
   }
 
   if (movie.Movie_type === "series") {
-    for (const [key, label] of [["season", "Season"], ["episode", "Episode"]]) {
+    for (const [key, label] of [["season", t("Season")], ["episode", t("Episode")]]) {
       const value = String(movie[key] ?? "").trim();
-      if (value && !/^\d+$/.test(value)) return `${label} must be a whole number.`;
+      if (value && !/^\d+$/.test(value)) return t("{label} must be a whole number.", { label });
     }
   }
 
@@ -108,13 +112,13 @@ export function check(movie, otherKeys) {
 }
 
 export const FILTERS = [
-  ["All", "All"], ["movie", "Movies"], ["series", "Series"],
-  ["Watching", "Watching"], ["Dropped", "Dropped"],
+  ["All", t("All")], ["movie", t("Movies")], ["series", t("Series")],
+  ["Watching", t("Watching")], ["Dropped", t("Dropped")],
 ];
 
 export const SORTS = [
-  ["(A-Z)", "A → Z"], ["(Z-A)", "Z → A"], ["IMDB", "IMDb rating"],
-  ["Year", "Year"], ["Runtime", "Runtime"],
+  ["(A-Z)", t("A → Z")], ["(Z-A)", t("Z → A")], ["IMDB", t("IMDb rating")],
+  ["Year", t("Year")], ["Runtime", t("Runtime")],
 ];
 
 /** Apply the search box, the filter and the sort, in that order. */
@@ -223,11 +227,11 @@ export function parseImport(text, existingKeys) {
   try {
     data = JSON.parse(String(text).replace(/^\uFEFF/, ""));
   } catch {
-    return { error: "That file is not a valid movies.json." };
+    return { error: t("That file is not a valid movies.json.") };
   }
 
   if (data && !Array.isArray(data) && Array.isArray(data.movies)) data = data.movies;
-  if (!Array.isArray(data)) return { error: "That file does not look like a movies.json list." };
+  if (!Array.isArray(data)) return { error: t("That file does not look like a movies.json list.") };
 
   const seen = new Set(existingKeys);
   const result = { fresh: [], duplicates: 0, invalid: 0 };

@@ -11,6 +11,9 @@ if (keystoreFile.exists()) {
     keystoreFile.withInputStream { keystoreProps.load(it) }
 }
 
+// CI passes -Pvc=<number> so every automatic build is newer than the last one.
+def buildVersionCode = Integer.parseInt((project.findProperty('vc') ?: '12').toString())
+
 android {
     namespace 'com.movietracker.app'
     compileSdk 34
@@ -19,8 +22,7 @@ android {
         applicationId 'com.movietracker.app'
         minSdk 24          // Android 7.0 and newer
         targetSdk 34
-        // CI passes -Pvc=<number> so every automatic build is newer than the last one
-        versionCode (project.findProperty('vc') ?: 12).toInteger()
+        versionCode buildVersionCode
         versionName '1.3.0'
     }
 

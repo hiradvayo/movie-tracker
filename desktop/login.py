@@ -5,10 +5,12 @@ creates a profile), `profile` is set to {"name", "folder"} and `on_success`
 is called (by default this ends the window's main loop).
 """
 
+import os
 import time
 import tkinter as tk
 from tkinter import ttk
 
+import cloud_sync
 import profiles
 from constants import *
 from gui import ColorButton, GradientStrip, scroll_canvas, wheel_pixels
@@ -67,6 +69,7 @@ class LoginScreen:
         self.app_folder = app_folder
         self.on_success = on_success or root.quit
         self.profile = None
+        self.cloud_config = cloud_sync.load_config(app_folder)   # None when accounts are not set up
 
         self._selected = None
         self._failures = 0
@@ -172,6 +175,128 @@ class LoginScreen:
         self.profile = profile
         self.on_success()
 
+    # --------------------------------------------------------- cloud account
+
+    def _cloud_button(self, parent):
+        """"Sign in with an account": only offered when cloud accounts are set up."""
+        if not self.cloud_config:
+            return None
+
+        button = self._secondary_button(parent, "☁  Sign in with an account", self.show_cloud)
+        button.pack(fill="x", pady=(10, 0))
+        self.cloud_button = button
+        return button
+
+    def show_cloud(self, creating=False):
+        self._reset()
+        self._selected = None
+        self._cloud_creating = creating
+
+        self._label(
+            self.content, "Create your account" if creating else "Sign in to your account",
+            font=("Segoe UI", 18, "bold")
+        ).pack(pady=(26, 4))
+        self._label(
+            self.content,
+            "Your movies are saved to your account, so they are the same on your PC, "
+            "your phone and any other device you sign in on."
+            if creating else
+            "Sign in to see the same movies you have on your phone.",
+            fg=MUTED_color, wraplength=420
+        ).pack(pady=(0, 18))
+
+        self.email_entry = self._field(self.content, "Email", styled_entry(self.content))
+        self.password_entry = self._field(
+            self.content,
+            f"Password  (at least {cloud_sync.MIN_PASSWORD_LENGTH} characters)" if creating else "Password",
+            styled_entry(self.content, show="•")
+        )
+        entries = [self.email_entry, self.password_entry]
+
+        if creating:
+            self.confirm_entry = self._field(self.content, "Confirm password", styled_entry(self.content, show="•"))
+            entries.append(self.confirm_entry)
+
+        for entry in entries:
+            entry.bind("<Return>", lambda event: self.submit_cloud())
+
+        self.error_label = self._label(self.content, "", font=font_small, fg="#F87171", wraplength=420)
+        self.error_label.pack(fill="x", pady=(0, 10))
+
+        self.cloud_submit_button = self._primary_button(
+            self.content, "Create account" if creating else "Sign in", self.submit_cloud
+        )
+        self.cloud_submit_button.pack(fill="x")
+
+        self._secondary_button(
+            self.content,
+            "I already have an account" if creating else "Create an account",
+            lambda: self.show_cloud(not creating)
+        ).pack(fill="x", pady=(10, 0))
+
+        self._secondary_button(
+            self.content, "←  Back", self._back_from_cloud
+        ).pack(fill="x", pady=(10, 0))
+
+        self.email_entry.focus_set()
+
+    def _back_from_cloud(self):
+        if profiles.list_profiles():
+            self.show_picker()
+        else:
+            self.show_create(first=True)
+
+    def _cloud_status(self, text, error=False):
+        self.error_label.configure(text=text, fg="#F87171" if error else MUTED_color)
+        self.root.update_idletasks()
+        self.root.update()
+
+    def submit_cloud(self):
+        creating = self._cloud_creating
+
+        if time.time() < self._locked_until:
+            self.error_label.configure(text="Please wait a moment and try again.", fg="#F87171")
+            return
+
+        email = self.email_entry.get().strip()
+        password = self.password_entry.get()
+
+        if creating and password != self.confirm_entry.get():
+            self.error_label.configure(text="The two passwords do not match.", fg="#F87171")
+            return
+
+        client = cloud_sync.Cloud(self.cloud_config["url"], self.cloud_config["anonKey"])
+
+        try:
+            self._cloud_status("Creating your account..." if creating else "Signing in...")
+            user = client.sign_up(email, password) if creating else client.sign_in(email, password)
+
+            if user is None:
+                self._cloud_status(
+                    f"We sent a confirmation link to {email}. Tap it, then come back and sign in."
+                )
+                return
+
+            folder = cloud_sync.profile_folder(profiles.profiles_dir(), user["id"])
+            os.makedirs(folder, exist_ok=True)
+            sync = cloud_sync.Sync(client, folder)
+
+            self._cloud_status("Loading your movies...")
+            try:
+                sync.pull()
+            except cloud_sync.CloudError as problem:
+                if not problem.offline:
+                    raise
+                # offline: use the copy already on this computer
+
+        except cloud_sync.CloudError as problem:
+            self._failures += 1
+            self._locked_until = time.time() + min(5, self._failures)
+            self._cloud_status(str(problem), error=True)
+            return
+
+        self._succeed({"name": user["email"], "folder": folder, "cloud": True, "sync": sync})
+
     # ------------------------------------------------------- 1. pick a profile
 
     def show_picker(self):
@@ -225,6 +350,7 @@ class LoginScreen:
         )
         new_button.pack(fill="x", pady=(20, 0))
         self.new_profile_button = new_button
+        self._cloud_button(self.content)
 
     def _profile_row(self, parent, person):
 
@@ -387,6 +513,9 @@ class LoginScreen:
             self.content, "Create profile", self.submit_create
         )
         self.create_button.pack(fill="x")
+
+        if first:
+            self._cloud_button(self.content)
 
         if not first:
             self._secondary_button(

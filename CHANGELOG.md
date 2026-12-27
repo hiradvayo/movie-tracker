@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0
+- **The PC app can sign in with a cloud account** (☁ on the login screen): same movies and posters as the phone, changes sent automatically, offline changes sent later
+- **Automatic downloads**: every push to `main` that changes the apps builds the PC zip, the web zip and the Android APK and replaces the rolling **Latest build** release, so nothing waits for a manual release. Numbered releases (`v*` tags) still work
+- Each automatic APK has a higher version number than the last, so it always installs over the previous one
+
 ## 1.2.0
 - **Persian (فارسی) in the phone app**: a language switch on the login and Profile screens, full right-to-left layout, Persian genre names and messages
 - **Built-in help guide** in English and Persian (Profile → Help, or the Help link on the login screen, no account needed)

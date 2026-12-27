@@ -28,6 +28,13 @@ It works on macOS, Windows and Linux.
 - Press **Add Movie**, type a title, press **Fill from OMDb**, and pick the right match from the list with posters.
 - Click a poster to see the movie: ratings, status, and buttons that search Namava and Filimo.
 
+### Sign in with an account (optional)
+
+If your download has cloud accounts set up, the login screen shows **☁ Sign in with an account**. Sign in (or create an account) with an
+email and password and you get the same movies, posters included, as on your phone. Changes you make are sent automatically, and
+changes made while you are offline are sent the next time you sign in. Profiles that live only on this computer keep working as before.
+To enable it yourself, see `docs/CLOUD-ACCOUNTS.md`.
+
 ### The OMDb key (for lookups and posters)
 
 A key may already be built into your download. If lookups fail, get a free key at https://www.omdbapi.com/apikey.aspx and start the app with it:
@@ -84,6 +91,12 @@ python main.py        # در مک/لینوکس شاید لازم باشد: pytho
   (در مک `~/Library/Application Support/MovieTracker` و در ویندوز `%APPDATA%\MovieTracker`).
 - «Add Movie» را بزنید، نام فیلم را بنویسید، «Fill from OMDb» را بزنید و فیلم درست را از فهرستِ همراه با پوستر انتخاب کنید.
 - روی پوستر بزنید تا صفحه‌ی فیلم باز شود: امتیازها، وضعیت و دکمه‌هایی که نماوا و فیلیمو را جستجو می‌کنند.
+
+### ورود با حساب کاربری (اختیاری)
+
+اگر دانلود شما حساب ابری را فعال دارد، صفحه‌ی ورود دکمه‌ی **☁ Sign in with an account** را نشان می‌دهد. با ایمیل و رمز عبور وارد شوید (یا حساب بسازید)
+تا همان فیلم‌ها، با پوسترها، را که روی گوشی دارید ببینید. تغییرات شما خودکار ارسال می‌شوند و تغییراتِ بدون اینترنت دفعه‌ی بعد که وارد شوید ارسال می‌شوند.
+پروفایل‌هایی که فقط روی همین کامپیوتر هستند مثل قبل کار می‌کنند. برای فعال کردن آن: `docs/CLOUD-ACCOUNTS.fa.md`.
 
 ### کلید OMDb (برای جستجو و پوستر)
 

@@ -49,6 +49,13 @@ the rules from step 2 are what protect the data.
 
 Reload the app and it now opens on a **Sign in / Create an account** screen.
 
+## The PC app
+
+The PC app can sign in too (**☁ Sign in with an account** on its login screen) and then shows the same movies and posters as the phone.
+It reads the same two public values from a `desktop/cloud_config.json` file (`{"url": "...", "anonKey": "..."}`) or from the environment variables
+`MOVIE_TRACKER_SUPABASE_URL` and `MOVIE_TRACKER_SUPABASE_KEY`. The downloadable releases get that file automatically from the repository variables.
+Each account has its own folder on the computer; PC-only profiles are untouched. The PC needs an internet connection to sign in.
+
 ## How it behaves
 
 - Every change is saved on the device first, so the app is fast and works offline, then sent to the cloud.

@@ -46,8 +46,16 @@ def run_session():
     movies = load_movies()
     print("Loaded movies:", len(movies), "for profile", profile["name"])
 
+    sync = profile.get("sync")          # only for cloud accounts
+
+    if sync:
+        sync.record(movies, allow_wipe=False)   # anything changed while offline is queued now
+        sync.flush_in_background()
+
     def save():
         save_movies(movies)
+        if sync:
+            sync.after_save(movies)
 
     state = {"switch": False}
 
@@ -65,6 +73,9 @@ def run_session():
     )
 
     root.mainloop()
+
+    if sync:
+        sync.finish()                   # send what is left before closing
 
     _destroy(root)
     os.chdir(APP_FOLDER)

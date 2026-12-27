@@ -29,7 +29,7 @@ One collection, on **your computer**, **your Android phone** and **your iPhone**
 
 ## Downloads
 
-Grab the PC app and the Android APK from the [**Releases**](../../releases) page. On iPhone there is nothing to download:
+Every change to the apps is built automatically into the [**Latest build**](../../releases/tag/latest) release (PC zip, Android APK, web zip). Numbered releases are the stable ones. Grab the PC app and the Android APK from the [**Releases**](../../releases) page. On iPhone there is nothing to download:
 open the web app in Safari and add it to your Home Screen.
 
 ## Try it

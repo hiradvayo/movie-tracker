@@ -14,6 +14,7 @@ damaged_*
 
 # --- secrets ---
 desktop/omdb_key.txt
+desktop/cloud_config.json
 *.jks
 *.keystore
 keystore.properties

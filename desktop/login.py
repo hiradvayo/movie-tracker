@@ -12,6 +12,7 @@ from tkinter import ttk
 
 import cloud_sync
 import profiles
+from i18n import t, get_lang, set_lang, LANGUAGES
 from constants import *
 from gui import ColorButton, GradientStrip, scroll_canvas, wheel_pixels
 
@@ -54,8 +55,8 @@ def styled_entry(parent, show=None):
 
 def last_used_text(last_login):
     if not last_login:
-        return "New profile"
-    return "Last used " + last_login[:10]
+        return t("New profile")
+    return t("Last used {date}", date=last_login[:10])
 
 
 class LoginScreen:
@@ -112,10 +113,34 @@ class LoginScreen:
 
         root.bind("<Escape>", self._on_escape)
 
+        self._language_bar()
+
         if profiles.list_profiles():
             self.show_picker()
         else:
             self.show_create(first=True)
+
+    # ---------------------------------------------------------------- language
+
+    def _language_bar(self):
+        """English / فارسی, shown under every login screen. Changing it redraws this screen."""
+        bar = tk.Frame(self.frame, bg=BG_color)
+        bar.pack(side="bottom", pady=(0, 16))
+
+        for code, name in LANGUAGES:
+            chosen = code == get_lang()
+            tk.Label(
+                bar, text=name, font=font_small if not chosen else ("Segoe UI", 10, "bold"),
+                bg=BG_color, fg=FG_color if chosen else MUTED_color,
+                cursor="" if chosen else "hand2", padx=10,
+            ).pack(side="left")
+            if not chosen:
+                bar.winfo_children()[-1].bind("<Button-1>", lambda event, c=code: self._set_language(c))
+
+    def _set_language(self, code):
+        set_lang(code)
+        self.frame.destroy()
+        self.__init__(self.root, self.app_folder, self.on_success)
 
     # ---------------------------------------------------------------- helpers
 
@@ -182,7 +207,7 @@ class LoginScreen:
         if not self.cloud_config:
             return None
 
-        button = self._secondary_button(parent, "☁  Sign in with an account", self.show_cloud)
+        button = self._secondary_button(parent, t("☁  Sign in with an account"), self.show_cloud)
         button.pack(fill="x", pady=(10, 0))
         self.cloud_button = button
         return button
@@ -193,28 +218,27 @@ class LoginScreen:
         self._cloud_creating = creating
 
         self._label(
-            self.content, "Create your account" if creating else "Sign in to your account",
+            self.content, t("Create your account") if creating else t("Sign in to your account"),
             font=("Segoe UI", 18, "bold")
         ).pack(pady=(26, 4))
         self._label(
             self.content,
-            "Your movies are saved to your account, so they are the same on your PC, "
-            "your phone and any other device you sign in on."
+            t("Your movies are saved to your account, so they are the same on your PC, your phone and any other device you sign in on.")
             if creating else
-            "Sign in to see the same movies you have on your phone.",
+            t("Sign in to see the same movies you have on your phone."),
             fg=MUTED_color, wraplength=420
         ).pack(pady=(0, 18))
 
-        self.email_entry = self._field(self.content, "Email", styled_entry(self.content))
+        self.email_entry = self._field(self.content, t("Email"), styled_entry(self.content))
         self.password_entry = self._field(
             self.content,
-            f"Password  (at least {cloud_sync.MIN_PASSWORD_LENGTH} characters)" if creating else "Password",
+            t("Password  (at least {n} characters)", n=cloud_sync.MIN_PASSWORD_LENGTH) if creating else t("Password"),
             styled_entry(self.content, show="•")
         )
         entries = [self.email_entry, self.password_entry]
 
         if creating:
-            self.confirm_entry = self._field(self.content, "Confirm password", styled_entry(self.content, show="•"))
+            self.confirm_entry = self._field(self.content, t("Confirm password"), styled_entry(self.content, show="•"))
             entries.append(self.confirm_entry)
 
         for entry in entries:
@@ -224,18 +248,18 @@ class LoginScreen:
         self.error_label.pack(fill="x", pady=(0, 10))
 
         self.cloud_submit_button = self._primary_button(
-            self.content, "Create account" if creating else "Sign in", self.submit_cloud
+            self.content, t("Create account") if creating else t("Sign in"), self.submit_cloud
         )
         self.cloud_submit_button.pack(fill="x")
 
         self._secondary_button(
             self.content,
-            "I already have an account" if creating else "Create an account",
+            t("I already have an account") if creating else t("Create an account"),
             lambda: self.show_cloud(not creating)
         ).pack(fill="x", pady=(10, 0))
 
         self._secondary_button(
-            self.content, "←  Back", self._back_from_cloud
+            self.content, t("←  Back"), self._back_from_cloud
         ).pack(fill="x", pady=(10, 0))
 
         self.email_entry.focus_set()
@@ -255,25 +279,25 @@ class LoginScreen:
         creating = self._cloud_creating
 
         if time.time() < self._locked_until:
-            self.error_label.configure(text="Please wait a moment and try again.", fg="#F87171")
+            self.error_label.configure(text=t("Please wait a moment and try again."), fg="#F87171")
             return
 
         email = self.email_entry.get().strip()
         password = self.password_entry.get()
 
         if creating and password != self.confirm_entry.get():
-            self.error_label.configure(text="The two passwords do not match.", fg="#F87171")
+            self.error_label.configure(text=t("The two passwords do not match."), fg="#F87171")
             return
 
         client = cloud_sync.Cloud(self.cloud_config["url"], self.cloud_config["anonKey"])
 
         try:
-            self._cloud_status("Creating your account..." if creating else "Signing in...")
+            self._cloud_status(t("Creating your account...") if creating else t("Signing in..."))
             user = client.sign_up(email, password) if creating else client.sign_in(email, password)
 
             if user is None:
                 self._cloud_status(
-                    f"We sent a confirmation link to {email}. Tap it, then come back and sign in."
+                    t("We sent a confirmation link to {email}. Tap it, then come back and sign in.", email=email)
                 )
                 return
 
@@ -281,7 +305,7 @@ class LoginScreen:
             os.makedirs(folder, exist_ok=True)
             sync = cloud_sync.Sync(client, folder)
 
-            self._cloud_status("Loading your movies...")
+            self._cloud_status(t("Loading your movies..."))
             try:
                 sync.pull()
             except cloud_sync.CloudError as problem:
@@ -311,10 +335,10 @@ class LoginScreen:
             return
 
         self._label(
-            self.content, "Who's watching?", font=("Segoe UI", 18, "bold")
+            self.content, t("Who's watching?"), font=("Segoe UI", 18, "bold")
         ).pack(pady=(30, 4))
         self._label(
-            self.content, "Choose your profile to continue.", fg=MUTED_color
+            self.content, t("Choose your profile to continue."), fg=MUTED_color
         ).pack(pady=(0, 20))
 
         visible_rows = min(len(people), 4)
@@ -346,7 +370,7 @@ class LoginScreen:
             self._profile_row(inner, person)
 
         new_button = self._secondary_button(
-            self.content, "+  New profile", self.show_create
+            self.content, t("+  New profile"), self.show_create
         )
         new_button.pack(fill="x", pady=(20, 0))
         self.new_profile_button = new_button
@@ -402,14 +426,14 @@ class LoginScreen:
         make_avatar(self.content, name, 84).pack(pady=(40, 12))
 
         self._label(
-            self.content, f"Welcome back, {name}", font=("Segoe UI", 16, "bold")
+            self.content, t("Welcome back, {name}", name=name), font=("Segoe UI", 16, "bold")
         ).pack()
         self._label(
-            self.content, "Enter your password to continue.", fg=MUTED_color
+            self.content, t("Enter your password to continue."), fg=MUTED_color
         ).pack(pady=(4, 22))
 
         self.password_entry = styled_entry(self.content, show="•")
-        self._field(self.content, "Password", self.password_entry)
+        self._field(self.content, t("Password"), self.password_entry)
         self.password_entry.bind("<Return>", lambda event: self.submit_login())
 
         self.error_label = self._label(
@@ -418,12 +442,12 @@ class LoginScreen:
         self.error_label.pack(fill="x", pady=(0, 10))
 
         self.login_button = self._primary_button(
-            self.content, "Log in", self.submit_login
+            self.content, t("Log in"), self.submit_login
         )
         self.login_button.pack(fill="x")
 
         self._secondary_button(
-            self.content, "←  Back to profiles", self.show_picker
+            self.content, t("←  Back to profiles"), self.show_picker
         ).pack(fill="x", pady=(10, 0))
 
         self.password_entry.focus_set()
@@ -431,7 +455,7 @@ class LoginScreen:
     def submit_login(self):
 
         if time.time() < self._locked_until:
-            self.error_label.configure(text="Please wait a moment and try again.")
+            self.error_label.configure(text=t("Please wait a moment and try again."))
             return
 
         person = profiles.authenticate(self._selected, self.password_entry.get())
@@ -440,7 +464,7 @@ class LoginScreen:
             self._failures += 1
             self._locked_until = time.time() + min(5, self._failures)
             self.password_entry.delete(0, tk.END)
-            self.error_label.configure(text="That password is not right. Try again.")
+            self.error_label.configure(text=t("That password is not right. Try again."))
             return
 
         self._succeed(person)
@@ -455,23 +479,23 @@ class LoginScreen:
 
         self._label(
             self.content,
-            "Create your profile" if first else "Create a profile",
+            t("Create your profile") if first else t("Create a profile"),
             font=("Segoe UI", 18, "bold")
         ).pack(pady=(26, 4))
 
         self._label(
             self.content,
-            "Your movies and posters are stored separately for each profile."
-            if first else "Each profile has its own movies and posters.",
+            t("Your movies and posters are stored separately for each profile.")
+            if first else t("Each profile has its own movies and posters."),
             fg=MUTED_color, wraplength=420
         ).pack(pady=(0, 18))
 
-        self.name_entry = self._field(self.content, "Profile name", styled_entry(self.content))
+        self.name_entry = self._field(self.content, t("Profile name"), styled_entry(self.content))
         self.password_entry = self._field(
-            self.content, "Password  (at least 4 characters)", styled_entry(self.content, show="•")
+            self.content, t("Password  (at least {n} characters)", n=4), styled_entry(self.content, show="•")
         )
         self.confirm_entry = self._field(
-            self.content, "Confirm password", styled_entry(self.content, show="•")
+            self.content, t("Confirm password"), styled_entry(self.content, show="•")
         )
 
         for entry in (self.name_entry, self.password_entry, self.confirm_entry):
@@ -495,7 +519,7 @@ class LoginScreen:
             def refresh_toggle(*_args):
                 box = "☑" if self.import_var.get() else "☐"
                 self.import_toggle.configure(
-                    text=f"{box}  Import my existing collection ({legacy_count} movies)"
+                    text=f"{box}  " + t("Import my existing collection ({count} movies)", count=legacy_count)
                 )
 
             self.import_var.trace_add("write", refresh_toggle)
@@ -510,7 +534,7 @@ class LoginScreen:
         self.error_label.pack(fill="x", pady=(0, 10))
 
         self.create_button = self._primary_button(
-            self.content, "Create profile", self.submit_create
+            self.content, t("Create profile"), self.submit_create
         )
         self.create_button.pack(fill="x")
 
@@ -519,7 +543,7 @@ class LoginScreen:
 
         if not first:
             self._secondary_button(
-                self.content, "←  Back to profiles", self.show_picker
+                self.content, t("←  Back to profiles"), self.show_picker
             ).pack(fill="x", pady=(10, 0))
 
         self.name_entry.focus_set()
@@ -530,7 +554,7 @@ class LoginScreen:
         password = self.password_entry.get()
 
         if password != self.confirm_entry.get():
-            self.error_label.configure(text="The two passwords do not match.")
+            self.error_label.configure(text=t("The two passwords do not match."))
             return
 
         try:
@@ -546,7 +570,7 @@ class LoginScreen:
         person = profiles.authenticate(name, password)
 
         if person is None:
-            self.error_label.configure(text="The profile was created, but logging in failed.")
+            self.error_label.configure(text=t("The profile was created, but logging in failed."))
             return
 
         self._succeed(person)
@@ -558,7 +582,7 @@ def change_password_dialog(root, name):
     """A small window for changing a profile's password."""
 
     dialog = tk.Toplevel(root, bg=BG_color)
-    dialog.title("Change password")
+    dialog.title(t("Change password"))
     dialog.transient(root)
     dialog.resizable(False, False)
 
@@ -572,19 +596,19 @@ def change_password_dialog(root, name):
     body.pack(fill="both", expand=True, padx=36, pady=28)
 
     tk.Label(
-        body, text="Change password", font=("Segoe UI", 16, "bold"),
+        body, text=t("Change password"), font=("Segoe UI", 16, "bold"),
         bg=BG_color, fg=FG_color, anchor="w"
     ).pack(fill="x")
     tk.Label(
-        body, text=f"Profile: {name}", font=font_small, bg=BG_color,
+        body, text=t("Profile: {name}", name=name), font=font_small, bg=BG_color,
         fg=MUTED_color, anchor="w"
     ).pack(fill="x", pady=(2, 18))
 
     entries = {}
 
-    for key, label_text in (("old", "Current password"),
-                            ("new", "New password  (at least 4 characters)"),
-                            ("confirm", "Confirm new password")):
+    for key, label_text in (("old", t("Current password")),
+                            ("new", t("New password  (at least 4 characters)")),
+                            ("confirm", t("Confirm new password"))):
         tk.Label(
             body, text=label_text, font=font_small, bg=BG_color,
             fg=MUTED_color, anchor="w"
@@ -601,7 +625,7 @@ def change_password_dialog(root, name):
 
     def save():
         if entries["new"].get() != entries["confirm"].get():
-            message.configure(text="The new passwords do not match.", fg="#F87171")
+            message.configure(text=t("The new passwords do not match."), fg="#F87171")
             return
 
         try:
@@ -616,13 +640,13 @@ def change_password_dialog(root, name):
     buttons.pack(fill="x")
 
     ColorButton(
-        buttons, text="Save", command=save, font=font_button, bg=ACCENT_color,
+        buttons, text=t("Save"), command=save, font=font_button, bg=ACCENT_color,
         fg=FG_color, activebackground=ACCENT_HOVER, activeforeground=FG_color,
         padx=26, pady=10
     ).pack(side="right")
 
     ColorButton(
-        buttons, text="Cancel", command=dialog.destroy, font=font_button,
+        buttons, text=t("Cancel"), command=dialog.destroy, font=font_button,
         bg=ICON_bg, fg=FG_color, activebackground=BORDER_color,
         activeforeground=FG_color, relief="solid", bd=1, padx=22, pady=9
     ).pack(side="right", padx=(0, 10))

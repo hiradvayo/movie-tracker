@@ -26,6 +26,7 @@ const GUIDE = {
     ["Your library", [
       "- The home screen shows posters. Tap a poster to open the movie, and the heart to mark a favorite.",
       "- Use the search box, the filter chips (All, Movies, Series, Watching, Dropped) and Sort to find things.",
+      "- Cannot decide what to watch? Tap the dice (🎲) for a random pick from your Later list. Tap Pick another until you like one, then Open.",
       "- On a movie's page, Watch on opens a search for that title on Namava and Filimo. Edit changes it, Delete removes it.",
     ]],
     ["Statistics", [
@@ -73,6 +74,7 @@ const GUIDE = {
     ["کتابخانه‌ی شما", [
       "- صفحه‌ی اصلی پوسترها را نشان می‌دهد. با زدن روی پوستر فیلم باز می‌شود و با قلب می‌توانید آن را به علاقه‌مندی‌ها اضافه کنید.",
       "- با جستجو، دکمه‌های فیلتر (همه، فیلم‌ها، سریال‌ها، در حال تماشا، رها شده) و «مرتب‌سازی» دنبال فیلم بگردید.",
+      "- نمی‌دانید چه ببینید؟ روی تاس (🎲) بزنید تا یکی از فیلم‌های فهرست «بعداً» را تصادفی پیشنهاد بدهد. تا وقتی خوشتان بیاید «یکی دیگر» را بزنید، بعد «باز کردن».",
       "- در صفحه‌ی هر فیلم، «تماشا در» جستجوی آن را در نماوا و فیلیمو باز می‌کند. «ویرایش» آن را تغییر می‌دهد و «حذف» آن را پاک می‌کند.",
     ]],
     ["آمار", [

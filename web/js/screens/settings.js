@@ -11,7 +11,7 @@ import * as sync from "../sync.js";
 import { tabShell, go } from "../shell.js";
 import { chips } from "../ui.js";
 
-export const APP_VERSION = "1.2.0";
+export const APP_VERSION = "1.3.0";
 
 export function renderSettings(root, { onLogout }) {
   const profile = state.profile;

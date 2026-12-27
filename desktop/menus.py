@@ -41,7 +41,7 @@ STATUS_LABELS = {
     "Later": "🕒 برای بعد",
     "Dropped": "🚫 رها شده",
 }
-TYPE_LABELS = {"movie": "فیلم", "series": "سریال"}
+TYPE_LABELS = {"movie": "فیلم", "series": "سریال", "game": "بازی"}
 
 MENU_ITEMS = [
     (CB_COLLECTION, "🎬 مجموعه من"),
@@ -104,6 +104,39 @@ def movie_list_markup(movies, page=0, paged=False, back_target=CB_MAIN):
         rows.append(nav)
 
     rows.append([InlineKeyboardButton(BACK_LABEL, callback_data=back_target)])
+    return InlineKeyboardMarkup(rows)
+
+
+CB_PICK = "pick:"       # + an IMDb id, for example pick:tt0078748
+CB_MORE = "more:"       # + the next page number of search results
+
+
+def matches_text(query, results, total, first_number=1):
+    """A numbered list of the movies OMDb found for a title, best-known first."""
+    lines = [
+        f"<b>🎞 کدام یک را می‌خواهید؟</b>",
+        f"برای «{html.escape(query)}» {total} نتیجه پیدا شد.",
+        "",
+    ]
+    for offset, match in enumerate(results):
+        kind = TYPE_LABELS.get(str(match.get("Type", "")).lower(), "")
+        details = " • ".join(part for part in (str(match.get("Year", "")), kind) if part)
+        lines.append(f"{first_number + offset}. <b>{html.escape(str(match.get('Title', '')))}</b>  {details}")
+    lines += ["", "روی شماره‌ی فیلم درست بزنید."]
+    return "\n".join(lines)
+
+
+def matches_markup(results, total, shown, first_number=1, next_page=None):
+    """One button per match; a "more results" button while OMDb has more."""
+    rows = []
+    for offset, match in enumerate(results):
+        label = _shorten(f"{first_number + offset}. {match.get('Title', '')} ({match.get('Year', '')})")
+        rows.append([InlineKeyboardButton(label, callback_data=CB_PICK + str(match.get("imdbID", "")))])
+
+    if next_page is not None and shown < total:
+        rows.append([InlineKeyboardButton("▼ نتایج بیشتر", callback_data=f"{CB_MORE}{next_page}")])
+
+    rows.append([InlineKeyboardButton(BACK_LABEL, callback_data=CB_MAIN)])
     return InlineKeyboardMarkup(rows)
 
 

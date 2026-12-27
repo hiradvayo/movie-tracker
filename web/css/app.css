@@ -473,3 +473,9 @@ input, select, textarea { font-size: 16px; }
 [dir="rtl"] .fab { inset-inline-end: 18px; }
 [dir="rtl"] input[type="email"], [dir="rtl"] input[type="password"], [dir="rtl"] input[type="search"][dir="auto"] { text-align: start; }
 [dir="rtl"] input[type="email"], [dir="rtl"] input[type="password"] { direction: ltr; text-align: right; }
+
+/* "Surprise me" */
+.sort-btn.dice { flex: none; width: 46px; padding: 0; text-align: center; font-size: 20px; }
+.surprise-card { display: flex; gap: 16px; align-items: center; margin: 8px 0 18px; }
+.surprise-card .poster.big { width: 110px; flex: none; border-radius: 12px; }
+.surprise-card .result-text strong { font-size: 19px; }

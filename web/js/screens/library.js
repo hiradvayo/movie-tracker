@@ -1,7 +1,7 @@
 // The main screen: search, filter, sort and the poster grid.
 import { h, debounce } from "../util.js";
 import { t } from "../i18n.js";
-import { poster, chips, chooseSheet } from "../ui.js";
+import { poster, chips, chooseSheet, surpriseSheet, toast } from "../ui.js";
 import { FILTERS, SORTS, view } from "../movies.js";
 import { state, toggleFavorite } from "../state.js";
 import { tabShell, go } from "../shell.js";
@@ -34,6 +34,24 @@ export function renderLibrary(root) {
       if (choice) { ui.sort = choice; updateSortLabel(); draw(); }
     } });
 
+  // "Surprise me": a random movie you have not seen yet (your "Later" list first)
+  let lastPick = "";
+  const randomMovie = () => {
+    const later = state.movies.filter((movie) => movie.status === "Later");
+    const unseen = state.movies.filter((movie) => movie.status !== "Saw");
+    const pool = later.length ? later : unseen.length ? unseen : state.movies;
+    const choices = pool.length > 1 ? pool.filter((movie) => movie.Title !== lastPick) : pool;
+    const movie = choices[Math.floor(Math.random() * choices.length)];
+    lastPick = movie.Title;
+    return movie;
+  };
+  const diceButton = h("button", { type: "button", class: "sort-btn dice", "aria-label": t("Surprise me"),
+    onclick: async () => {
+      if (!state.movies.length) return toast(t("Add some movies first."));
+      const chosen = await surpriseSheet(randomMovie);
+      if (chosen) { ui.scroll = scroller.scrollTop; go(`/movie/${encodeURIComponent(chosen.Title)}`); }
+    } }, "🎲");
+
   const sortLabel = () => SORTS.find(([value]) => value === ui.sort)[1];
   const updateSortLabel = () => { sortButton.textContent = `↕ ${sortLabel()}`; };
   updateSortLabel();
@@ -44,7 +62,7 @@ export function renderLibrary(root) {
       h("div", { class: "brand-text" }, h("strong", {}, "Movie Tracker"), subtitle)
     ),
     h("label", { class: "search" }, h("span", { "aria-hidden": "true" }, "🔍"), search, clear),
-    h("div", { class: "filter-row" }, filterChips, sortButton)
+    h("div", { class: "filter-row" }, filterChips, sortButton, diceButton)
   );
 
   // ---- the grid

@@ -346,3 +346,38 @@ export function chooseMatch({ name, first, loadMore, isTaken }) {
     addRows(first.results);
   });
 }
+
+/**
+ * "Surprise me": shows one movie picked by `pick()` (which returns a different one each time it is
+ * called). Resolves to the movie to open, or null when the sheet is closed.
+ */
+export function surpriseSheet(pick) {
+  return new Promise((resolve) => {
+    let layer;
+    const finish = (value) => { closeOverlay(layer); resolve(value); };
+    const body = h("div", { class: "surprise" });
+    const sheet = h("div", { class: "sheet", role: "dialog", "aria-modal": "true" }, h("h2", {}, t("Tonight's pick")), body);
+    let current = null;
+
+    function show() {
+      current = pick();
+      const genre = String(current.Genre || "").split(",")[0].trim();
+      const sub = [current.Year, genre ? t(genre) : ""].filter(Boolean).join(" \u2022 ");
+      body.replaceChildren(
+        h("div", { class: "surprise-card" },
+          poster(current, "thumb big"),
+          h("div", { class: "result-text" },
+            h("strong", { dir: "auto" }, current.Title),
+            h("span", {}, sub),
+            current.IMDB ? h("span", {}, `IMDb ${current.IMDB}`) : null)),
+        h("button", { type: "button", class: "btn primary block", onclick: () => finish(current) }, t("Open")),
+        h("button", { type: "button", class: "btn block", style: { marginTop: "10px" }, onclick: show }, t("Pick another")),
+        h("button", { type: "button", class: "btn link block", style: { marginTop: "6px" }, onclick: () => finish(null) }, t("Close"))
+      );
+    }
+
+    layer = overlay(sheet);
+    layer.addEventListener("click", (event) => { if (event.target === layer) finish(null); });
+    show();
+  });
+}

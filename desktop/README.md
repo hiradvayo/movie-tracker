@@ -21,6 +21,10 @@ It works on macOS, Windows and Linux.
    python main.py        # on Mac/Linux you may need: python3 main.py
    ```
 
+### Language
+
+The login screen has **English | فارسی** at the bottom. You can also switch from the profile menu (top right); the app then returns to the login screen in the new language.
+
 ### First start
 
 - Create a **profile** (a name and a password). Every profile has its own movies, stored in your user folder
@@ -55,6 +59,7 @@ More: `docs/MOVING-DATA.md` in the repository.
 
 ### Telegram bot (optional)
 
+When you add a movie, the bot shows the matches as a poster album with a numbered list; tap the right number. 
 `bot.py` lets you look at and add to your collection from Telegram. Put your bot token only in the environment variable
 `TELEGRAM_BOT_TOKEN` (never in a file), then run `python bot.py`. The bot can write only while this app is closed.
 
@@ -84,6 +89,10 @@ pip install -r requirements.txt pillow
 ```bash
 python main.py        # در مک/لینوکس شاید لازم باشد: python3 main.py
 ```
+
+### زبان
+
+پایین صفحه‌ی ورود **English | فارسی** هست. از منوی پروفایل (بالا سمت راست) هم می‌توانید عوض کنید؛ برنامه با زبان جدید به صفحه‌ی ورود برمی‌گردد.
 
 ### اولین اجرا
 

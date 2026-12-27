@@ -23,7 +23,7 @@ import os
 import re
 import sys
 
-from telegram import Update
+from telegram import InputMediaPhoto, Update
 from telegram.constants import ParseMode
 from telegram.error import BadRequest, TelegramError
 from telegram.ext import (
@@ -40,7 +40,7 @@ import movie_adapter
 import poster
 import profiles
 import store
-from api import fetch_movie_data
+from api import fetch_movie_by_id, fetch_movie_data, search_movies
 
 TOKEN_ENV_VAR = "TELEGRAM_BOT_TOKEN"
 FOLDER_ENV_VAR = "MOVIE_TRACKER_DIR"
@@ -186,6 +186,7 @@ OMDB_ERRORS = {
     "NO_INTERNET": "اینترنت در دسترس نیست.",
     "TIMEOUT": "سرور OMDb پاسخ نداد.",
     "ERROR": "خطا در دریافت اطلاعات فیلم.",
+    "TOO_MANY": "نتایج خیلی زیاد است. بخش بیشتری از نام را بنویسید.",
 }
 
 
@@ -260,35 +261,97 @@ async def do_search(context, chat_id, text):
 
 
 async def start_add(context, chat_id, name):
-    """Look the title up on OMDb and show a preview. Nothing is saved yet."""
+    """Search OMDb for the title. One match goes straight to a preview; several show a
+    numbered list with posters to choose from. Nothing is saved until the person confirms."""
     name = name.strip()
     if not name:
         await send(context, chat_id, "نام فیلم یا سریال را بفرستید.", menus.back_markup())
         return
-    data = await asyncio.to_thread(fetch_movie_data, name)
+
+    found = await asyncio.to_thread(search_movies, name, 1)
+    if isinstance(found, str):
+        await send(context, chat_id, OMDB_ERRORS.get(found, "خطا در دریافت اطلاعات."), menus.back_markup())
+        return
+    if found is None:
+        await send(context, chat_id, f"فیلمی با نام «{name}» پیدا نشد.", menus.back_markup())
+        return
+
+    results = found["results"]
+    if len(results) == 1:
+        return await preview_add(context, chat_id, results[0]["imdbID"])
+
+    context.user_data["matches"] = {"query": name, "page": 1, "total": found["total"], "shown": len(results)}
+    await send_matches(context, chat_id, name, results, found["total"], first_number=1, shown=len(results), next_page=2)
+
+
+async def send_matches(context, chat_id, query, results, total, first_number, shown, next_page):
+    """A photo album of the posters (when OMDb has them), then the numbered list with buttons."""
+    photos = [
+        InputMediaPhoto(media=match["Poster"], caption=f"{first_number + index}. {match.get('Title', '')} ({match.get('Year', '')})"[:200])
+        for index, match in enumerate(results)
+        if str(match.get("Poster", "")).startswith("http")
+    ]
+    try:
+        if len(photos) >= 2:
+            await context.bot.send_media_group(chat_id, photos)
+        elif len(photos) == 1:
+            await context.bot.send_photo(chat_id, photos[0].media, caption=photos[0].caption)
+    except TelegramError as error:
+        logger.warning("Could not send the poster album: %s", error)    # the list below still works
+
+    await send(
+        context, chat_id,
+        menus.matches_text(query, results, total, first_number),
+        menus.matches_markup(results, total, shown, first_number, next_page),
+    )
+
+
+async def more_matches(context, chat_id, page):
+    state = context.user_data.get("matches")
+    if not state:
+        return await send(context, chat_id, "این جستجو منقضی شده. دوباره نام فیلم را بفرستید.", menus.back_markup())
+
+    found = await asyncio.to_thread(search_movies, state["query"], page)
+    if isinstance(found, str) or not found:
+        return await send(context, chat_id, OMDB_ERRORS.get(found, "نتیجه‌ی بیشتری پیدا نشد."), menus.back_markup())
+
+    first_number = state["shown"] + 1
+    state["page"], state["shown"] = page, state["shown"] + len(found["results"])
+    await send_matches(context, chat_id, state["query"], found["results"], found["total"],
+                       first_number, state["shown"], page + 1)
+
+
+async def preview_add(context, chat_id, imdb_id):
+    """Fetch the chosen movie's full details and ask for confirmation."""
+    data = await asyncio.to_thread(fetch_movie_by_id, imdb_id)
     if isinstance(data, str):
         await send(context, chat_id, OMDB_ERRORS.get(data, "خطا در دریافت اطلاعات."), menus.back_markup())
         return
     if data is None:
-        await send(context, chat_id, f"فیلمی با نام «{name}» پیدا نشد.", menus.back_markup())
+        await send(context, chat_id, "اطلاعات این فیلم پیدا نشد.", menus.back_markup())
         return
 
     movies = load_movies()
-    title = data.get("Title", name)
-    if movie_adapter.find_by_title(movies, title) is not None:
-        await send(context, chat_id, f"«{title}» قبلاً در مجموعه است.", menus.back_markup())
-        return
+    title = data.get("Title", "")
+    note = ""
 
-    poster_value = await asyncio.to_thread(
-        poster.cache_poster, MOVIES_DIR, title, data.get("Poster", "")
-    )
+    # Titles are unique in the collection. If this one is taken, add the year ("Alien (2023)")
+    # so both can be kept, the same rule the apps use.
+    if movie_adapter.find_by_title(movies, title) is not None:
+        year = str(data.get("Year", ""))[:4]
+        renamed = f"{title} ({year})" if year.isdigit() else ""
+        if not renamed or movie_adapter.find_by_title(movies, renamed) is not None:
+            await send(context, chat_id, f"«{title}» قبلاً در مجموعه است.", menus.back_markup())
+            return
+        note = f"\n\nℹ️ «{title}» از قبل در مجموعه بود، پس سال به نام اضافه شد."
+        title = renamed
+
+    poster_value = await asyncio.to_thread(poster.cache_poster, MOVIES_DIR, title, data.get("Poster", ""))
     movie = movie_from_omdb(data, poster_value)
+    movie["Title"] = title
     context.user_data["pending"] = {"kind": "add", "movie": movie}
-    text = menus.movie_card_text(movie) + "\n\n<b>این فیلم ذخیره شود؟</b>"
-    await send(
-        context, chat_id, text, menus.confirm_markup(),
-        photo_path=poster_file(movie),
-    )
+    text = menus.movie_card_text(movie) + note + "\n\n<b>این فیلم ذخیره شود؟</b>"
+    await send(context, chat_id, text, menus.confirm_markup(), photo_path=poster_file(movie))
 
 
 async def ask_confirm(context, chat_id, description, pending):
@@ -329,6 +392,12 @@ async def route_button(query, context, data):
 
     if data.startswith("mv:"):
         return await show_detail(query, context, data.split(":", 1)[1])
+
+    if data.startswith(menus.CB_PICK):
+        return await preview_add(context, chat_id, data[len(menus.CB_PICK):])
+
+    if data.startswith(menus.CB_MORE):
+        return await more_matches(context, chat_id, int(data[len(menus.CB_MORE):]))
 
     if data.startswith("fav:"):
         key = data.split(":", 1)[1]

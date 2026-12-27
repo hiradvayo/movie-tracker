@@ -167,7 +167,7 @@ export const FA = {
   "Which one?": "کدام یک؟",
   "Show more results": "نتایج بیشتر",
   "Already in your library (the year will be added)": "از قبل در کتابخانه‌ی شما هست (سال اضافه می‌شود)",
-  "{total} matches for “{name}”. Showing {shown}, the best-known first.": "{total} نتیجه برای «{name}». {shown} مورد نشان داده شده، معروف‌ترها اول.",
+  "{total} matches for “{name}”. Showing {shown}, the best-known first.": "{total} نتیجه برای «⁨{name}⁩». {shown} مورد نشان داده شده، معروف‌ترها اول.",
   "Could not load more. Please try again.": "موارد بیشتر بارگذاری نشد. دوباره تلاش کنید.",
 
   // ----- login
@@ -313,4 +313,11 @@ export const FA = {
   "Talk-Show": "گفتگو محور",
   "News": "خبری",
   "Short": "کوتاه",
+  // ----- Surprise me
+  "Surprise me": "غافلگیرم کن",
+  "Tonight's pick": "پیشنهاد امشب",
+  "Open": "باز کردن",
+  "Pick another": "یکی دیگر",
+  "Close": "بستن",
+  "Add some movies first.": "اول چند فیلم اضافه کنید.",
 };

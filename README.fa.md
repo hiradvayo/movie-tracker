@@ -1,45 +1,99 @@
-<div dir="rtl">
+<p align="center">
+  <img src="docs/images/banner.png" alt="Movie Tracker: کامپیوتر، اندروید و آیفون" width="100%">
+</p>
 
-[English](README.md) · **فارسی**
+<p align="center">
+  <a href="https://hiradvayo.github.io/movie-tracker/"><b>▶ باز کردن وب‌اپ</b></a> &nbsp;·&nbsp;
+  <a href="../../releases/tag/latest"><b>⬇ دانلود</b></a> &nbsp;·&nbsp;
+  <a href="#راهنماها">راهنماها</a> &nbsp;·&nbsp;
+  <a href="README.md">English</a>
+</p>
+
+<p align="center">
+  <a href="../../actions/workflows/tests.yml"><img alt="Tests" src="../../actions/workflows/tests.yml/badge.svg"></a>
+  <a href="../../actions/workflows/pages.yml"><img alt="Web app" src="../../actions/workflows/pages.yml/badge.svg"></a>
+  <a href="../../releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/hiradvayo/movie-tracker?include_prereleases&label=release"></a>
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg">
+</p>
+
+<div dir="rtl">
 
 # 🎬 Movie Tracker
 
-[![Tests](../../actions/workflows/tests.yml/badge.svg)](../../actions/workflows/tests.yml)
-[![Web app](../../actions/workflows/pages.yml/badge.svg)](../../actions/workflows/pages.yml)
-![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
+همه‌ی فیلم‌ها و سریال‌هایی را که دیده‌اید، می‌خواهید ببینید یا رها کرده‌اید نگه دارید: با پوستر، امتیاز نیم‌ستاره‌ای و پیوند به جاهایی که می‌توانید تماشایشان کنید. یک مجموعه که از **کامپیوتر** به **گوشی اندروید** و **آیفون** شما می‌رسد.
 
-فیلم‌ها و سریال‌هایی را که می‌بینید نگه دارید: امتیاز، وضعیت، پوستر و محل تماشا.
-یک مجموعه، روی **کامپیوتر**، **گوشی اندروید** و **آیفون**.
+> **تازه آمده‌اید؟** [وب‌اپ](https://hiradvayo.github.io/movie-tracker/) را باز کنید، «ساخت حساب» را بزنید و تمام. روی آیفون: Share ← *Add to Home Screen*.
 
-| | چیست | کجاست |
-|---|---|---|
-| 🖥 **برنامه‌ی کامپیوتر** | پایتون + Tkinter، پوسته‌ی تیره، پروفایل با رمز عبور | [`desktop/`](desktop) |
-| 📱 **برنامه‌ی گوشی** | وب‌اپِ قابل نصب (بدون اینترنت هم کار می‌کند). روی آیفون: افزودن به صفحه‌ی اصلی. روی اندروید: فایل APK هم هست | [`web/`](web)، [`android/`](android) |
-| ☁️ **حساب ابری** *(اختیاری)* | با ایمیل و رمز عبور وارد شوید و فیلم‌هایتان روی همه‌ی دستگاه‌ها باشند | [`supabase/`](supabase)، [راهنما](docs/CLOUD-ACCOUNTS.fa.md) |
-| 🤖 **ربات تلگرام** *(اختیاری)* | مجموعه‌تان را از تلگرام ببینید یا به آن اضافه کنید | [`desktop/bot.py`](desktop/bot.py) |
+</div>
 
-## امکانات
+<p align="center">
+  <img src="docs/images/gallery-fa.png" alt="برنامه‌ی گوشی: کتابخانه، فهرست نتایج، صفحه‌ی فیلم و «غافلگیرم کن»" width="100%">
+</p>
 
-- شبکه‌ی پوسترها با جستجو، فیلتر (همه / فیلم‌ها / سریال‌ها / در حال تماشا / رها شده) و مرتب‌سازی
-- امتیاز شخصی با نیم‌ستاره، امتیاز IMDb و Rotten Tomatoes، علاقه‌مندی‌ها و آمار
-- **پر کردن از OMDb**: نام فیلم را بنویسید، از فهرستی همراه با پوستر فیلم درست را انتخاب کنید (چون فیلم‌های زیادی نام یکسان دارند) و اطلاعات و پوستر پر می‌شود
-- دکمه‌های «تماشا در» که جستجوی نماوا و فیلیمو را باز می‌کنند
-- چند پروفایل، هرکدام با رمز عبور و فیلم‌های جداگانه
-- **برنامه‌ی گوشی به فارسی و انگلیسی** (با چیدمان راست‌به‌چپ) و یک **راهنمای داخل برنامه** به هر دو زبان
-- پشتیبان‌گیری و افزودن از فایل: `movies.json` یا **پشتیبان با پوستر** که تصویرها را هم نگه می‌دارد
-- بدون اینترنت هم کار می‌کند؛ با حساب ابری، تغییراتِ بدون اینترنت بعداً ارسال می‌شوند
+<div dir="rtl">
 
-## دانلود
+## ✨ چه کارهایی می‌کند
 
-هر تغییر در برنامه‌ها خودکار در انتشار [**Latest build**](../../releases/tag/latest) ساخته می‌شود (zip کامپیوتر، APK اندروید، zip وب). انتشارهای شماره‌دار پایدارند. برنامه‌ی کامپیوتر و فایل APK اندروید را از صفحه‌ی [**Releases**](../../releases) بگیرید. روی آیفون چیزی برای دانلود نیست:
-سایت را در Safari باز کنید و به صفحه‌ی اصلی اضافه کنید.
+| | |
+|---|---|
+| 🖼 **کتابخانه‌ی پوستر** | شبکه‌ی پوسترها با جستجو، فیلتر (همه / فیلم‌ها / سریال‌ها / در حال تماشا / رها شده) و مرتب‌سازی. |
+| 🔍 **پر کردن از OMDb** | نام فیلم را بنویسید و درست‌ترین مورد را از فهرستی **همراه با پوستر**، سال و نوع انتخاب کنید (چون فیلم‌های زیادی نام یکسان دارند). اطلاعات و پوستر خودکار پر می‌شود. |
+| 🎲 **غافلگیرم کن** | نمی‌توانید تصمیم بگیرید؟ با یک ضربه یک فیلم تصادفی از فهرست «بعداً» پیشنهاد می‌شود. |
+| ⭐ **امتیاز شما** | امتیاز شخصی نیم‌ستاره‌ای کنار IMDb و Rotten Tomatoes، علاقه‌مندی‌ها، وضعیت و آمار. |
+| ▶ **تماشا در** | با یک ضربه جستجوی فیلم در نماوا و فیلیمو باز می‌شود. |
+| ☁️ **حسابی که همراه شماست** | روی هر دستگاه وارد شوید و همان فیلم‌ها و پوسترها را ببینید. تغییراتِ بدون اینترنت بعداً ارسال می‌شوند. *(اختیاری و رایگان)* |
+| 🌐 **فارسی و English** | برنامه‌ی گوشی کاملاً ترجمه شده و راست‌به‌چپ است؛ برنامه‌ی کامپیوتر متن فارسی نشان می‌دهد؛ ربات تلگرام فارسی است. راهنما به هر دو زبان داخل برنامه هست. |
+| 🤖 **ربات تلگرام** | مجموعه‌تان را از تلگرام ببینید، جستجو کنید و با همان فهرست پوستردار فیلم اضافه کنید. *(اختیاری)* |
+| 💾 **داده‌ی شما مال خودتان** | پشتیبان‌گیری و وارد کردن با فایل ساده، همراه با پوسترها. چیزی فروخته یا به اشتراک گذاشته نمی‌شود. |
 
-## امتحان کنید
+## 📱 تصاویر
 
-**روی گوشی** (اندروید یا آیفون): نشانی وب‌اپ را باز کنید و آن را به صفحه‌ی اصلی اضافه کنید.
-راهنمای کامل، از جمله ساخت نسخه‌ی خودتان با GitHub Pages: [آیفون](docs/IPHONE.fa.md) · [اندروید](docs/ANDROID.fa.md)
+</div>
 
-**روی کامپیوتر:**
+<table>
+  <tr>
+    <td align="center"><b>فارسی</b></td>
+    <td align="center"><b>English</b></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/phone-fa-library.png" width="260" alt="کتابخانه"> <img src="docs/images/phone-fa-matches.png" width="260" alt="فهرست نتایج"></td>
+    <td><img src="docs/images/phone-en-library.png" width="260" alt="Library"> <img src="docs/images/phone-en-matches.png" width="260" alt="Match list"></td>
+  </tr>
+</table>
+
+<details>
+<summary><b>🖥 برنامه‌ی کامپیوتر</b></summary>
+
+<img src="docs/images/pc-fa-main.png" alt="برنامه‌ی کامپیوتر به فارسی" width="100%">
+<img src="docs/images/pc-en-main.png" alt="برنامه‌ی کامپیوتر به انگلیسی" width="100%">
+
+</details>
+
+<details>
+<summary><b>صفحه‌های بیشتر گوشی</b></summary>
+
+<img src="docs/images/phone-fa-movie.png" width="220" alt="فیلم"> <img src="docs/images/phone-fa-stats.png" width="220" alt="آمار"> <img src="docs/images/phone-fa-profile.png" width="220" alt="پروفایل"> <img src="docs/images/phone-fa-help.png" width="220" alt="راهنمای داخل برنامه">
+
+</details>
+
+<div dir="rtl">
+
+*همه‌ی تصاویر از فیلم‌های ساختگی و پوسترهای تولیدشده استفاده می‌کنند.*
+
+## ⬇ گرفتن برنامه
+
+| کجا | چگونه |
+|---|---|
+| 🍎 **آیفون / آیپد** | **[hiradvayo.github.io/movie-tracker](https://hiradvayo.github.io/movie-tracker/)** را در Safari باز کنید ← **Share** ← **Add to Home Screen**. رایگان و بدون App Store. ([راهنما](docs/IPHONE.fa.md)) |
+| 🤖 **اندروید** | همان نشانی را در Chrome باز کنید و **Install app** را بزنید، یا فایل **APK** را از [Releases](../../releases) دانلود کنید. ([راهنما](docs/ANDROID.fa.md)) |
+| 🖥 **ویندوز / مک / لینوکس** | فایل zip کامپیوتر را از [Releases](../../releases) بگیرید، باز کنید، سپس `pip install -r requirements.txt pillow` و `python main.py`. ([قدم‌به‌قدم](desktop/README.md)) |
+| 🌐 **میزبانی خودتان** | این مخزن را fork کنید و GitHub Pages را روشن کنید: وب‌اپ خودش منتشر می‌شود. |
+
+هر تغییر در برنامه‌ها خودکار در انتشار [**Latest build**](../../releases/tag/latest) ساخته می‌شود. انتشارهای شماره‌دار پایدارند.
+
+## 🚀 شروع سریع (کامپیوتر)
+
+</div>
 
 ```bash
 cd desktop
@@ -47,38 +101,71 @@ pip install -r requirements.txt pillow
 python main.py
 ```
 
-راهنمای قدم‌به‌قدم برای کامپیوتر: [`desktop/README.md`](desktop/README.md). یک مجموعه‌ی نمونه در
-[`desktop/movies.sample.json`](desktop/movies.sample.json) هست. فیلم‌های خودتان در پوشه‌ی کاربری شما ذخیره می‌شوند، نه در این مخزن.
+<div dir="rtl">
 
-## داده‌های شما مال خودتان است
+یک پروفایل بسازید، «Add Movie» را بزنید، نام فیلم را بنویسید و «Fill from OMDb» را بزنید. برای ورود با حساب ابری (همان فیلم‌های گوشی) روی **☁ Sign in with an account** بزنید.
 
-این مخزن فقط **کد** دارد: فیلم، پروفایل، رمز عبور، کلید API، توکن یا کلید امضا ندارد.
-در [`docs/SAFETY.fa.md`](docs/SAFETY.fa.md) می‌بینید چه چیزی عمومی است، چه چیزی محرمانه است و حساب ابری چگونه فیلم‌های همه را خصوصی نگه می‌دارد.
+## 🧩 اجزا چگونه به هم وصل‌اند
 
-## ساختار پروژه
+- هر دستگاه تغییرات را **اول روی خودش** ذخیره می‌کند (پس همه‌چیز سریع است و بدون اینترنت هم کار می‌کند) و بعد به حساب شما می‌فرستد.
+- خودِ پایگاه‌داده از نشان دادن ردیف‌های دیگران خودداری می‌کند: دانستن کلید عمومی برای خواندن فیلم‌های شما کافی نیست. [`docs/SAFETY.fa.md`](docs/SAFETY.fa.md)
+- حساب ابری **اختیاری** است. بدون آن، هر پروفایل فقط روی دستگاه خودش می‌ماند.
+- نمودار کامل (انگلیسی): [بخش «How it fits together»](README.md#-how-it-fits-together).
+
+## 📚 راهنماها
+
+| فارسی | English |
+|---|---|
+| [حساب ابری](docs/CLOUD-ACCOUNTS.fa.md) | [Cloud accounts](docs/CLOUD-ACCOUNTS.md) |
+| [آیفون](docs/IPHONE.fa.md) | [iPhone](docs/IPHONE.md) |
+| [اندروید](docs/ANDROID.fa.md) | [Android](docs/ANDROID.md) |
+| [انتقال فیلم‌ها](docs/MOVING-DATA.fa.md) | [Moving your movies](docs/MOVING-DATA.md) |
+| [چه چیزی عمومی است](docs/SAFETY.fa.md) | [What is public](docs/SAFETY.md) |
+| [برنامه‌ی کامپیوتر](desktop/README.md) *(هر دو زبان)* | |
+
+## 🗂 ساختار پروژه
+
+</div>
 
 ```
-web/        برنامه‌ی گوشی (جاوااسکریپت ساده، بدون ساخت) -> با GitHub Pages منتشر می‌شود
-desktop/    برنامه‌ی کامپیوتر، ربات تلگرام و آزمون‌هایشان (پایتون)
+web/        برنامه‌ی گوشی: جاوااسکریپت ساده، بدون ساخت            → با GitHub Pages منتشر می‌شود
+desktop/    برنامه‌ی کامپیوتر، ربات تلگرام، اسکریپت خروجی و آزمون‌هایشان (پایتون)
 android/    پوسته‌ی اندروید که web/ را به APK تبدیل می‌کند
-supabase/   schema.sql: جدول پایگاه‌داده و قوانین حریم خصوصی حساب ابری
-docs/       راهنماها (انگلیسی و فارسی)
-.github/    آزمون خودکار، انتشار سایت و ساخت APK
+supabase/   schema.sql: جدول پایگاه‌داده و قوانین حریم خصوصی حساب‌ها
+docs/       راهنماها (فارسی و انگلیسی) و تصاویر همین صفحه
+.github/    آزمون خودکار، انتشار سایت و انتشارهای Latest build
 ```
 
-## اجرای آزمون‌ها
+<div dir="rtl">
+
+## 🧪 آزمون‌ها
+
+</div>
 
 ```bash
 cd desktop
 python -m unittest discover -s tests
 ```
 
-## مشارکت
+<div dir="rtl">
 
-مشکل‌ها و پیشنهادها خوش‌آمدند. پیش از ارسال، آزمون‌ها را اجرا کنید و هرگز داده‌ی شخصی یا کلید را در مخزن نگذارید. جزئیات در [CONTRIBUTING.md](CONTRIBUTING.md) (انگلیسی).
+## 🗺 نقشه‌ی راه
 
-## پروانه
+- [x] فهرست نتایج با پوستر هنگام افزودن فیلم (کامپیوتر، گوشی، تلگرام)
+- [x] حساب ابری مشترک بین کامپیوتر، اندروید و آیفون
+- [x] فارسی در همه‌جا (گوشی کامل، متن برنامه‌ی کامپیوتر، ربات)
+- [ ] چیدمان راست‌به‌چپ برای پنجره‌ی برنامه‌ی کامپیوتر
+- [ ] سرویس مشترک جستجوی OMDb تا هیچ‌کس به کلید خودش نیاز نداشته باشد
+- [ ] وارد کردن از خروجی Letterboxd / IMDb
 
-[MIT](LICENSE)
+پیشنهاد دارید؟ [یک issue باز کنید](../../issues/new/choose).
+
+## 🤝 مشارکت
+
+مشکل‌ها و پیشنهادها خوش‌آمدند: [CONTRIBUTING.md](CONTRIBUTING.md) (انگلیسی). هرگز داده‌ی شخصی یا کلید را commit نکنید ([امنیت](docs/SAFETY.fa.md)). مشکل‌های امنیتی: [SECURITY.md](SECURITY.md).
+
+## 📄 پروانه
+
+[MIT](LICENSE). اطلاعات و پوسترهای فیلم از [OMDb](https://www.omdbapi.com/) می‌آیند؛ این پروژه به OMDb، IMDb، Rotten Tomatoes، نماوا و فیلیمو وابسته نیست.
 
 </div>

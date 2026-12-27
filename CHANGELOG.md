@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0
+- **PC app in Persian**: pick English or فارسی on the login screen (or in the profile menu). All screens, messages and genre names are translated; the window layout stays left to right
+- **Telegram bot**: adding a movie now shows the matches as a poster album with a numbered list, like the apps do (and a title that already exists gets its year added)
+- **Surprise me** on the phone app (🎲): a random movie from your Later list, with Pick another / Open
+- A redesigned GitHub page: banner, screenshots (English and Persian), diagram, roadmap
+
 ## 1.3.0
 - **The PC app can sign in with a cloud account** (☁ on the login screen): same movies and posters as the phone, changes sent automatically, offline changes sent later
 - **Automatic downloads**: every push to `main` that changes the apps builds the PC zip, the web zip and the Android APK and replaces the rolling **Latest build** release, so nothing waits for a manual release. Numbered releases (`v*` tags) still work

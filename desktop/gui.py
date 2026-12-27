@@ -15,6 +15,7 @@ import webbrowser
 
 from constants import *
 from api import fetch_movie_data, search_movies, fetch_movie_by_id
+from i18n import t, get_lang, set_lang
 
 
 def sort_number(value):
@@ -810,9 +811,10 @@ class MovieTrackerGUI:
                 topbar,
                 "",
                 [
-                    ("switch", "Switch profile"),
-                    ("password", "Change password"),
-                    ("folder", "Open my data folder"),
+                    ("switch", t("Switch profile")),
+                    ("password", t("Change password")),
+                    ("folder", t("Open my data folder")),
+                    ("language", "English" if get_lang() == "fa" else "فارسی"),
                 ],
                 command=self.on_profile_action,
                 fixed_text=f"👤  {self.profile_name}"
@@ -821,7 +823,7 @@ class MovieTrackerGUI:
 
         self.stats_button = ColorButton(
             topbar,
-            text="📊  Stats",
+            text=t("📊  Stats"),
             command=self.statistics,
             font=font_button,
             bg=INPUT_color,
@@ -839,7 +841,7 @@ class MovieTrackerGUI:
 
         self.add_button = ColorButton(
             topbar,
-            text="+  Add Movie",
+            text=t("+  Add Movie"),
             font=font_button,
             bg=ACCENT_color,
             fg=FG_color,
@@ -855,13 +857,13 @@ class MovieTrackerGUI:
 
         self.sort_box = DropdownButton(
             topbar,
-            "Sort",
+            t("Sort"),
             [
-                ("(A-Z)", "A → Z"),
-                ("(Z-A)", "Z → A"),
-                ("IMDB", "IMDb rating"),
-                ("Year", "Year"),
-                ("Runtime", "Runtime"),
+                ("(A-Z)", t("A → Z")),
+                ("(Z-A)", t("Z → A")),
+                ("IMDB", t("IMDb rating")),
+                ("Year", t("Year")),
+                ("Runtime", t("Runtime")),
             ],
             command=lambda value: self.update_movies_view()
         )
@@ -869,13 +871,13 @@ class MovieTrackerGUI:
 
         self.filter_box = DropdownButton(
             topbar,
-            "Filter",
+            t("Filter"),
             [
-                ("All", "All"),
-                ("movie", "Movies"),
-                ("series", "Series"),
-                ("Watching", "Watching"),
-                ("Dropped", "Dropped"),
+                ("All", t("All")),
+                ("movie", t("Movies")),
+                ("series", t("Series")),
+                ("Watching", t("Watching")),
+                ("Dropped", t("Dropped")),
             ],
             command=lambda value: self.update_movies_view()
         )
@@ -883,7 +885,7 @@ class MovieTrackerGUI:
 
         # ----- search: a rounded pill that takes whatever space remains,
         #       so it is packed last -----
-        self._search_placeholder = "Search movies..."
+        self._search_placeholder = t("Search movies...")
 
         search_height = 44
 
@@ -1216,7 +1218,7 @@ class MovieTrackerGUI:
             return wrapper, number_label
 
         total_wrapper, self.stat_total_number = build_stat(
-            footer, "🎞", "Total Movies", FG_color
+            footer, "🎞", t("Total Movies"), FG_color
         )
         total_wrapper.pack(side="left", expand=True, pady=16)
 
@@ -1224,7 +1226,7 @@ class MovieTrackerGUI:
         divider_1.pack(side="left", fill="y", pady=14)
 
         watched_wrapper, self.stat_watched_number = build_stat(
-            footer, "✅", "Watched", ACCENT_HOVER
+            footer, "✅", t("Watched"), ACCENT_HOVER
         )
         watched_wrapper.pack(side="left", expand=True, pady=16)
 
@@ -1232,7 +1234,7 @@ class MovieTrackerGUI:
         divider_2.pack(side="left", fill="y", pady=14)
 
         plan_wrapper, self.stat_plan_number = build_stat(
-            footer, "⏰", "Plan to Watch", FG_color
+            footer, "⏰", t("Plan to Watch"), FG_color
         )
         plan_wrapper.pack(side="left", expand=True, pady=16)
 
@@ -1259,7 +1261,7 @@ class MovieTrackerGUI:
 
         if hasattr(self, "brand_subtitle"):
             self.brand_subtitle.config(
-                text=f"{total} titles  •  {watched} watched"
+                text=t("{total} titles  •  {watched} watched", total=total, watched=watched)
             )
 
 
@@ -1468,7 +1470,7 @@ class MovieTrackerGUI:
 
         status_pill = tk.Label(
             left_badges,
-            text=movie.get("status", "-"),
+            text=t(movie.get("status", "-")),
             font=font_small,
             bg=ACCENT_color,
             fg=FG_color,
@@ -1521,19 +1523,19 @@ class MovieTrackerGUI:
         )
 
         menu.add_command(
-            label="Show Movie",
+            label=t("Show Movie"),
             command=lambda: self.show_movie(movie)
         )
 
         menu.add_command(
-            label="Edit",
+            label=t("Edit"),
             command=lambda: self.edit_movie(movie)
         )
 
         menu.add_separator()
 
         menu.add_command(
-            label="Delete",
+            label=t("Delete"),
             command=lambda: self.delete_movie(movie)
         )
 
@@ -1572,7 +1574,7 @@ class MovieTrackerGUI:
 
         poster_label = tk.Label(
             poster_box,
-            text="🎬\n\nNo poster yet",
+            text=t("🎬\n\nNo poster yet"),
             font=("Segoe UI", 14),
             justify="center",
             bg=PLACEHOLDER_bg,
@@ -1588,7 +1590,7 @@ class MovieTrackerGUI:
             poster_box.configure(bg=color)
             poster_label.configure(bg=color)
             if photo is None:
-                poster_label.configure(image="", text="🎬\n\nNo poster yet")
+                poster_label.configure(image="", text=t("🎬\n\nNo poster yet"))
                 poster_label.image = None
             else:
                 poster_label.configure(image=photo, text="")
@@ -1600,7 +1602,7 @@ class MovieTrackerGUI:
 
         fav_button = ColorButton(
             side,
-            text="♡  Add to favorites",
+            text=t("♡  Add to favorites"),
             command=lambda: fav_var.set(not fav_var.get()),
             font=font_button,
             bg=INPUT_color,
@@ -1613,10 +1615,10 @@ class MovieTrackerGUI:
 
         def update_favorite(*_args):
             if fav_var.get():
-                fav_button.configure(text="❤️  Favorite")
+                fav_button.configure(text=t("❤️  Favorite"))
                 fav_button.set_style(ACCENT_color, FG_color, ACCENT_HOVER, FG_color)
             else:
-                fav_button.configure(text="♡  Add to favorites")
+                fav_button.configure(text=t("♡  Add to favorites"))
                 fav_button.set_style(INPUT_color, FG_color, BORDER_color, FG_color)
 
         fav_var.trace_add("write", update_favorite)
@@ -1745,47 +1747,47 @@ class MovieTrackerGUI:
                 series_frame.pack_forget()
 
         # ---------------- Sections ----------------
-        details = section("DETAILS")
+        details = section(t("DETAILS"))
 
-        title_entry = row(details, ("Title  *", make_entry))
+        title_entry = row(details, (t("Title  *"), make_entry))
 
-        type_chips = row(details, ("Type", lambda p: ChoiceChips(
+        type_chips = row(details, (t("Type"), lambda p: ChoiceChips(
             p,
-            [("movie", "🎬 Movie"), ("series", "📺 Series"), ("Other", "🗂 Other")],
+            [("movie", t("🎬 Movie")), ("series", t("📺 Series")), ("Other", t("🗂 Other"))],
             command=on_type_change
         )))
 
         year_entry, runtime_entry = row(
-            details, ("Year", make_entry), ("Runtime  (e.g. 120)", make_entry)
+            details, (t("Year"), make_entry), (t("Runtime  (e.g. 120)"), make_entry)
         )
 
-        genre_entry = row(details, ("Genre  (separate with commas)", make_entry))
+        genre_entry = row(details, (t("Genre  (separate with commas)"), make_entry))
 
-        director_entry = row(details, ("Director", make_entry))
+        director_entry = row(details, (t("Director"), make_entry))
 
-        ratings = section("RATINGS")
+        ratings = section(t("RATINGS"))
 
         imdb_entry, rotten_entry = row(
             ratings,
-            ("IMDb  (0 - 10)", make_entry),
-            ("Rotten Tomatoes  (0 - 100)", make_entry)
+            (t("IMDb  (0 - 10)"), make_entry),
+            (t("Rotten Tomatoes  (0 - 100)"), make_entry)
         )
 
-        stars = row(ratings, ("Your rating", lambda p: StarRating(p)))
+        stars = row(ratings, (t("Your rating"), lambda p: StarRating(p)))
 
-        status_section = section("STATUS")
+        status_section = section(t("STATUS"))
 
-        status_chips = row(status_section, ("Watch status", lambda p: ChoiceChips(
+        status_chips = row(status_section, (t("Watch status"), lambda p: ChoiceChips(
             p,
-            [("Saw", "✅ Saw"), ("Watching", "▶ Watching"),
-             ("Later", "⏰ Later"), ("Dropped", "⏹ Dropped")]
+            [("Saw", t("✅ Saw")), ("Watching", t("▶ Watching")),
+             ("Later", t("⏰ Later")), ("Dropped", t("⏹ Dropped"))]
         )))
 
-        series_frame = section("SERIES")
+        series_frame = section(t("SERIES"))
         holder["series"] = series_frame
 
         season_entry, episode_entry = row(
-            series_frame, ("Season", make_entry), ("Episode", make_entry)
+            series_frame, (t("Season"), make_entry), (t("Episode"), make_entry)
         )
 
         # Defaults for a new movie (Edit overwrites these when it fills the form).
@@ -1819,36 +1821,36 @@ class MovieTrackerGUI:
         title = movie["Title"].strip()
 
         if not title:
-            return "Please enter a title."
+            return t("Please enter a title.")
 
         wanted = title.lower()
         for other in self.movies:
             if other is ignore:
                 continue
             if str(other.get("Title", "")).strip().lower() == wanted:
-                return f"'{title}' is already in your collection."
+                return t("'{title}' is already in your collection.", title=title)
 
         year = str(movie.get("Year", "")).strip()
         if year and not re.fullmatch(r"\d{4}([-\u2013]\d{0,4})?", year):
-            return "Year must be a 4-digit year, for example 2010."
+            return t("Year must be a 4-digit year, for example 2010.")
 
-        for key, label, high in (("IMDB", "IMDb", 10),
-                                 ("Rotten Tomatoes", "Rotten Tomatoes", 100),
-                                 ("Personal Rating", "Personal rating", 10)):
+        for key, label, high in (("IMDB", t("IMDb"), 10),
+                                 ("Rotten Tomatoes", t("Rotten Tomatoes"), 100),
+                                 ("Personal Rating", t("Personal rating"), 10)):
             value = str(movie.get(key, "")).strip()
             if value and value != "N/A":
                 try:
                     number = float(value)
                 except ValueError:
-                    return f"{label} must be a number."
+                    return t("{label} must be a number.", label=label)
                 if not 0 <= number <= high:
-                    return f"{label} must be between 0 and {high}."
+                    return t("{label} must be between 0 and {high}.", label=label, high=high)
 
         if movie.get("Movie_type") == "series":
-            for key, label in (("season", "Season"), ("episode", "Episode")):
+            for key, label in (("season", t("Season")), ("episode", t("Episode"))):
                 value = str(movie.get(key, "")).strip()
                 if value and not value.isdigit():
-                    return f"{label} must be a whole number."
+                    return t("{label} must be a whole number.", label=label)
 
         return ""
 
@@ -2035,12 +2037,16 @@ class MovieTrackerGUI:
         ).pack(fill="x", pady=(2, 0))
 
 
-    def create_form_actions(self, window, on_save, save_text="✓ Save"):
+    def create_form_actions(self, window, on_save, save_text=None):
         """Bottom bar with an inline error message, Cancel and Save.
 
         Packed before the form, so it is always visible, even in a small window.
         Returns show_error(message), which writes into the bar.
         """
+
+        if save_text is None:
+            save_text = t("✓ Save")
+
 
         bar = tk.Frame(window, bg=BG_color)
         bar.pack(side="bottom", fill="x", padx=30, pady=(10, 20))
@@ -2077,7 +2083,7 @@ class MovieTrackerGUI:
 
         cancel_button = ColorButton(
             bar,
-            text="Cancel",
+            text=t("Cancel"),
             command=window.destroy,
             font=font_button,
             bg=ICON_bg,
@@ -2116,12 +2122,12 @@ class MovieTrackerGUI:
         add_window = tk.Toplevel(self.root, bg=BG_color)
         self._add_window = add_window
 
-        self.setup_form_window(add_window, "Add Movie")
+        self.setup_form_window(add_window, t("Add Movie"))
 
         self.create_form_header(
             add_window,
-            "🎬  Add Movie",
-            "Type a title and press Fill from OMDb, or enter the details yourself."
+            t("🎬  Add Movie"),
+            t("Type a title and press Fill from OMDb, or enter the details yourself.")
         )
 
         fetching = {"busy": False}
@@ -2146,14 +2152,14 @@ class MovieTrackerGUI:
             add_window.destroy()
 
         show_error = self.create_form_actions(
-            add_window, set_movie, "✓ Add to collection"
+            add_window, set_movie, t("✓ Add to collection")
         )
 
         form = self.create_movie_form(add_window)
 
         fill_button = ColorButton(
             form["_side"],
-            text="🔍  Fill from OMDb",
+            text=t("🔍  Fill from OMDb"),
             command=lambda: fill(),
             font=font_button,
             bg=ACCENT_color,
@@ -2166,7 +2172,7 @@ class MovieTrackerGUI:
 
         tk.Label(
             form["_side"],
-            text="Looks up the details and\ndownloads the poster.",
+            text=t("Looks up the details and\ndownloads the poster."),
             font=font_small,
             bg=BG_color,
             fg=MUTED_color,
@@ -2174,16 +2180,16 @@ class MovieTrackerGUI:
         ).pack(pady=(8, 0))
 
         problems = {
-            "NO_INTERNET": "Please check your internet connection.",
-            "TIMEOUT": "The server didn't respond.",
-            "TOO_MANY": "Too many matches. Type more of the title.",
-            "ERROR": "Something went wrong.",
+            "NO_INTERNET": t("Please check your internet connection."),
+            "TIMEOUT": t("The server didn't respond."),
+            "TOO_MANY": t("Too many matches. Type more of the title."),
+            "ERROR": t("Something went wrong."),
         }
 
         def finish_searching():
             fetching["busy"] = False
             if add_window.winfo_exists():
-                fill_button.configure(text="🔍  Fill from OMDb")
+                fill_button.configure(text=t("🔍  Fill from OMDb"))
 
         def fill():
             """Search OMDb. One match fills the form; several open the chooser."""
@@ -2194,7 +2200,7 @@ class MovieTrackerGUI:
             movie_name = form["Title"].get().strip()
 
             if not movie_name:
-                show_error("Type a title first, then press Fill from OMDb.")
+                show_error(t("Type a title first, then press Fill from OMDb."))
                 return
 
             show_error("")
@@ -2220,8 +2226,7 @@ class MovieTrackerGUI:
                 if result is None:
                     finish_searching()
                     show_error(
-                        "No movie was found with that title. "
-                        "Please check the spelling and try again."
+                        t("No movie was found with that title. Please check the spelling and try again.")
                     )
                     return
 
@@ -2279,7 +2284,7 @@ class MovieTrackerGUI:
                     return
 
                 if data is None:
-                    show_error("Could not load the details of that movie.")
+                    show_error(t("Could not load the details of that movie."))
                     return
 
                 self.apply_omdb_data(form, data, poster_path)
@@ -2288,8 +2293,7 @@ class MovieTrackerGUI:
                     form["Title"].delete(0, tk.END)
                     form["Title"].insert(0, shown_title)
                     show_error(
-                        f"'{title}' is already in your collection, so the year "
-                        f"was added to the title."
+                        t("'{title}' is already in your collection, so the year was added to the title.", title=title)
                     )
 
             self.run_in_background(work, done)
@@ -2301,7 +2305,7 @@ class MovieTrackerGUI:
     def show_movie(self, movie):
 
         window = tk.Toplevel(self.root)
-        window.title(movie.get("Title", "Movie Details"))
+        window.title(movie.get("Title", t("Movie Details")))
         window.configure(bg=BG_color)
         window.resizable(False, False)
 
@@ -2396,8 +2400,8 @@ class MovieTrackerGUI:
 
         subtitle_parts = [
             clean("Year", ""),
-            clean("Movie_type", "").capitalize(),
-            clean("Runtime", ""),
+            t(clean("Movie_type", "").capitalize()),
+            clean("Runtime", "").replace(" min", " " + t("min")),
         ]
         subtitle = "  •  ".join(part for part in subtitle_parts if part)
 
@@ -2417,7 +2421,7 @@ class MovieTrackerGUI:
         for genre in [g.strip() for g in str(movie.get("Genre", "")).split(",") if g.strip()]:
             tk.Label(
                 chips,
-                text=genre,
+                text=t(genre),
                 font=font_small,
                 bg=BADGE_INACTIVE_bg,
                 fg=ACCENT_HOVER,
@@ -2428,7 +2432,7 @@ class MovieTrackerGUI:
         status = clean("status")
         tk.Label(
             chips,
-            text=status,
+            text=t(status),
             font=font_small,
             bg=status_colors.get(status, ACCENT_color),
             fg="#0B0B12",
@@ -2459,7 +2463,7 @@ class MovieTrackerGUI:
             )
         else:
             personal_value = "—"
-            personal_caption = "Not rated yet"
+            personal_caption = t("Not rated yet")
 
         def rating_tile(parent, value, caption, value_color):
             tile = tk.Frame(
@@ -2484,11 +2488,11 @@ class MovieTrackerGUI:
         facts = tk.Frame(info, bg=BG_color)
         facts.pack(fill="x", pady=(24, 0))
 
-        fact_rows = [("Director", clean("Director"))]
+        fact_rows = [(t("Director"), clean("Director"))]
 
         if movie.get("Movie_type", "").lower() == "series":
-            fact_rows.append(("Season", clean("season")))
-            fact_rows.append(("Episode", clean("episode")))
+            fact_rows.append((t("Season"), clean("season")))
+            fact_rows.append((t("Episode"), clean("episode")))
 
         for row_index, (name, value) in enumerate(fact_rows):
             tk.Label(
@@ -2502,7 +2506,7 @@ class MovieTrackerGUI:
 
         # Watch on: each button opens that service's search page for the title.
         tk.Label(
-            info, text="WATCH ON", font=("Segoe UI", 9, "bold"),
+            info, text=t("WATCH ON"), font=("Segoe UI", 9, "bold"),
             bg=BG_color, fg=ACCENT_HOVER, anchor="w"
         ).pack(fill="x", pady=(24, 8))
 
@@ -2537,7 +2541,7 @@ class MovieTrackerGUI:
 
         close_button = ColorButton(
             actions_frame,
-            text="Close",
+            text=t("Close"),
             command=window.destroy,
             font=font_button,
             bg=ICON_bg,
@@ -2556,7 +2560,7 @@ class MovieTrackerGUI:
 
         edit_button = ColorButton(
             actions_frame,
-            text="Edit",
+            text=t("Edit"),
             command=edit_and_close,
             font=font_button,
             bg=ACCENT_color,
@@ -2575,7 +2579,7 @@ class MovieTrackerGUI:
 
         delete_button = ColorButton(
             actions_frame,
-            text="Delete",
+            text=t("Delete"),
             command=delete_and_close,
             font=font_button,
             bg=BG_color,
@@ -2615,9 +2619,8 @@ class MovieTrackerGUI:
     def delete_movie(self, movie):
 
         confirm = messagebox.askyesno(
-            "Delete Movie",
-            f"Are you sure you want to delete\n"
-            f"'{movie.get('Title', '-')}'?"
+            t("Delete Movie"),
+            t("Are you sure you want to delete\n'{title}'?", title=movie.get("Title", "-"))
         )
 
         if not confirm:
@@ -2642,12 +2645,12 @@ class MovieTrackerGUI:
 
         edit_window = tk.Toplevel(self.root, bg=BG_color)
 
-        self.setup_form_window(edit_window, "Edit Movie")
+        self.setup_form_window(edit_window, t("Edit Movie"))
 
         self.create_form_header(
             edit_window,
-            f"✏️  Edit — {movie.get('Title', 'Movie')}",
-            "Change anything you like, then press Save changes."
+            t("✏️  Edit — {title}", title=movie.get("Title", t("Movie"))),
+            t("Change anything you like, then press Save changes.")
         )
 
         def save_edit():
@@ -2676,7 +2679,7 @@ class MovieTrackerGUI:
             edit_window.destroy()
 
         show_error = self.create_form_actions(
-            edit_window, save_edit, "✓ Save changes"
+            edit_window, save_edit, t("✓ Save changes")
         )
 
         edit_form = self.create_movie_form(edit_window)
@@ -2694,7 +2697,7 @@ class MovieTrackerGUI:
 
         statistics_window = tk.Toplevel(self.root, bg=BG_color)
 
-        statistics_window.title("Statistics")
+        statistics_window.title(t("Statistics"))
 
         statistics_window.geometry("420x620")
         statistics_window.configure(bg=BG_color)
@@ -2743,7 +2746,7 @@ class MovieTrackerGUI:
 
         header_label = tk.Label(
             statistics_window,
-            text="📊  Statistics",
+            text=t("📊  Statistics"),
             font=font_title,
             bg=BG_color,
             fg=FG_color
@@ -2766,7 +2769,7 @@ class MovieTrackerGUI:
 
         total_caption = tk.Label(
             highlight_card,
-            text="Total Titles",
+            text=t("Total Titles"),
             font=font_small,
             bg=CARD_color,
             fg=MUTED_color
@@ -2784,7 +2787,7 @@ class MovieTrackerGUI:
 
         avg_caption = tk.Label(
             highlight_card,
-            text="Average IMDb",
+            text=t("Average IMDb"),
             font=font_small,
             bg=CARD_color,
             fg=MUTED_color
@@ -2834,21 +2837,21 @@ class MovieTrackerGUI:
             spacer.pack()
 
         build_section(
-            "BY TYPE",
+            t("BY TYPE"),
             [
-                ("🎬 Movies", movie_cou),
-                ("📺 Series", series_cou),
-                ("🗂 Other", other_cou),
+                (t("🎬 Movies"), movie_cou),
+                (t("📺 Series"), series_cou),
+                (t("🗂 Other"), other_cou),
             ]
         )
 
         build_section(
-            "BY STATUS",
+            t("BY STATUS"),
             [
-                ("✅ Saw", saw_cou),
-                ("▶ Watching", watch_cou),
-                ("⏰ Later", later_cou),
-                ("⏹ Dropped", dropped_cou),
+                (t("✅ Saw"), saw_cou),
+                (t("▶ Watching"), watch_cou),
+                (t("⏰ Later"), later_cou),
+                (t("⏹ Dropped"), dropped_cou),
             ]
         )
 
@@ -2920,6 +2923,12 @@ class MovieTrackerGUI:
         elif value == "folder":
             self.open_data_folder()
 
+        elif value == "language":
+            # Switching language redraws everything: go back to the login screen in the new language.
+            set_lang("en" if get_lang() == "fa" else "fa")
+            if self.on_logout:
+                self.on_logout()
+
 
     def open_data_folder(self):
         """Show this profile's storage folder in Explorer / Finder."""
@@ -2934,7 +2943,7 @@ class MovieTrackerGUI:
             else:
                 subprocess.run(["xdg-open", folder], check=False)
         except OSError:
-            messagebox.showinfo("Your data folder", folder, parent=self.root)
+            messagebox.showinfo(t("Your data folder"), folder, parent=self.root)
 
 
     def schedule_view_update(self, event=None):
@@ -3091,7 +3100,7 @@ class MovieTrackerGUI:
         window = tk.Toplevel(self.root, bg=BG_color)
         self._results_window = window
 
-        window.title("Choose the right one")
+        window.title(t("Choose the right one"))
         window.transient(parent)
 
         width = min(560, window.winfo_screenwidth() - 80)
@@ -3112,7 +3121,7 @@ class MovieTrackerGUI:
         header.pack(side="top", fill="x", padx=24, pady=(20, 8))
 
         tk.Label(
-            header, text="Which one?", font=font_title,
+            header, text=t("Which one?"), font=font_title,
             bg=BG_color, fg=FG_color, anchor="w"
         ).pack(fill="x")
 
@@ -3129,14 +3138,14 @@ class MovieTrackerGUI:
         tk.Frame(window, bg=BORDER_color, height=1).pack(side="bottom", fill="x", padx=24)
 
         cancel_button = ColorButton(
-            footer, text="Cancel", command=window.destroy, font=font_button,
+            footer, text=t("Cancel"), command=window.destroy, font=font_button,
             bg=ICON_bg, fg=FG_color, activebackground=BORDER_color,
             activeforeground=FG_color, relief="solid", bd=1, padx=24, pady=9
         )
         cancel_button.pack(side="right")
 
         more_button = ColorButton(
-            footer, text="Show more results", command=lambda: load_more(),
+            footer, text=t("Show more results"), command=lambda: load_more(),
             font=font_button, bg=INPUT_color, fg=FG_color,
             activebackground=BORDER_color, activeforeground=FG_color,
             relief="solid", bd=1, padx=20, pady=9
@@ -3208,7 +3217,7 @@ class MovieTrackerGUI:
             texts.pack(side="left", fill="x", expand=True, pady=12)
 
             title = match.get("Title", "")
-            kind = str(match.get("Type", "")).capitalize()
+            kind = t(str(match.get("Type", "")).capitalize())
             details = "  •  ".join(part for part in (str(match.get("Year", "")), kind) if part)
 
             tk.Label(
@@ -3223,13 +3232,13 @@ class MovieTrackerGUI:
 
             if title.strip().lower() in taken:
                 tk.Label(
-                    texts, text="Already in your collection (the year will be added)",
+                    texts, text=t("Already in your collection (the year will be added)"),
                     font=font_small, bg=CARD_color, fg=star_yellow, anchor="w",
                     justify="left", wraplength=width - 270
                 ).pack(fill="x", pady=(4, 0))
 
             choose_button = ColorButton(
-                row, text="Choose", command=lambda: pick(match), font=font_button,
+                row, text=t("Choose"), command=lambda: pick(match), font=font_button,
                 bg=ACCENT_color, fg=FG_color, activebackground=ACCENT_HOVER,
                 activeforeground=FG_color, padx=16, pady=8
             )
@@ -3243,8 +3252,7 @@ class MovieTrackerGUI:
 
         def update_footer():
             summary.configure(
-                text=f"{state['total']} matches for “{name}”. Showing {state['count']}, "
-                     f"the best-known first."
+                text=t("{total} matches for “{name}”. Showing {count}, the best-known first.", total=state["total"], name=name, count=state["count"])
             )
             if state["count"] < state["total"]:
                 more_button.pack(side="left")
@@ -3264,10 +3272,10 @@ class MovieTrackerGUI:
                 if not window.winfo_exists():
                     return
 
-                more_button.configure(text="Show more results")
+                more_button.configure(text=t("Show more results"))
 
                 if error is not None or not isinstance(result, dict):
-                    summary.configure(text="Could not load more. Please try again.")
+                    summary.configure(text=t("Could not load more. Please try again."))
                     return
 
                 state["page"] += 1

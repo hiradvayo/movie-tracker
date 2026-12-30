@@ -179,6 +179,8 @@ def movie_from_omdb(data, poster_value):
         "Poster": poster_value,
         "season": "",
         "episode": "",
+        "Watched": "",
+        "Tags": "",
     }
 
 

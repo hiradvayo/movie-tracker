@@ -172,6 +172,10 @@ def movie_card_text(movie, heading=None):
             6,
             f"📺 فصل {value('season')} / قسمت {value('episode')}",
         )
+    if str(movie.get("Tags", "")).strip():
+        lines.append(f"🏷 برچسب‌ها: {value('Tags')}")
+    if str(movie.get("Watched", "")).strip():
+        lines.append(f"🗓 تاریخ تماشا: {value('Watched')}")
     return "\n".join(lines)
 
 

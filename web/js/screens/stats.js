@@ -3,7 +3,7 @@ import { h } from "../util.js";
 import { t } from "../i18n.js";
 import { STATUSES, STATUS_LABELS, stats } from "../movies.js";
 import { state } from "../state.js";
-import { tabShell } from "../shell.js";
+import { go, tabShell } from "../shell.js";
 
 export function renderStats(root) {
   const s = stats(state.movies);
@@ -19,6 +19,8 @@ export function renderStats(root) {
 
   const content = h("div", { class: "scroll" },
     h("div", { class: "page" },
+      h("button", { type: "button", class: "btn primary block", style: { marginBottom: "14px" }, onclick: () => go("/review") },
+        t("✨ Year in review")),
       h("div", { class: "stat-hero" },
         h("div", { class: "tile" }, h("b", { style: { color: "var(--accent)" } }, s.total), h("small", {}, t("Total titles"))),
         h("div", { class: "tile imdb" }, h("b", {}, `⭐ ${number(s.avgImdb, 1)}`), h("small", {}, t("Average IMDb")))

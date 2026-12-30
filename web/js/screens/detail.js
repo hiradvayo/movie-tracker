@@ -2,8 +2,8 @@
 import { h, watchLinks } from "../util.js";
 import { t } from "../i18n.js";
 import { poster, starsText, confirmDialog, toast } from "../ui.js";
-import { TYPE_LABELS, STATUS_LABELS } from "../movies.js";
-import { findMovie, removeMovie, toggleFavorite } from "../state.js";
+import { TYPE_LABELS, STATUS_LABELS, tagList } from "../movies.js";
+import { state, findMovie, removeMovie, toggleFavorite } from "../state.js";
 import { pageShell, go, replace } from "../shell.js";
 
 const shown = (value) => {
@@ -42,6 +42,8 @@ export function renderDetail(root, title) {
     facts.push([t("Season"), shown(movie.season)], [t("Episode"), shown(movie.episode)]);
   }
 
+  if (movie.Watched) facts.push([t("Watched on"), movie.Watched]);
+
   const content = h("div", { class: "scroll" },
     h("div", { class: "page" },
       h("div", { class: "detail-hero" },
@@ -51,6 +53,7 @@ export function renderDetail(root, title) {
           h("div", { class: "sub" }, subtitle),
           h("div", { class: "tags" },
             genres.map((g) => h("span", { class: "tag" }, t(g))),
+            tagList(movie).map((tag) => h("button", { type: "button", class: "tag list", onclick: () => { state.ui.tag = tag; go("/"); } }, "🏷 " + tag)),
             movie.status ? h("span", { class: `tag status-${movie.status}` }, t(movie.status)) : null
           )
         )

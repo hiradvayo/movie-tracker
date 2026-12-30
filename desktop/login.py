@@ -12,6 +12,7 @@ from tkinter import ttk
 
 import cloud_sync
 import profiles
+import rtl
 from i18n import t, get_lang, set_lang, LANGUAGES
 from constants import *
 from gui import ColorButton, GradientStrip, scroll_canvas, wheel_pixels
@@ -65,6 +66,8 @@ class LoginScreen:
     HEIGHT = 740
 
     def __init__(self, root, app_folder, on_success=None):
+
+        rtl.install(root)          # Persian reads right to left
 
         self.root = root
         self.app_folder = app_folder
@@ -127,15 +130,25 @@ class LoginScreen:
         bar = tk.Frame(self.frame, bg=BG_color)
         bar.pack(side="bottom", pady=(0, 16))
 
+        def open_help(event):
+            import help_window
+            help_window.show_help(self.root)
+
+        help_link = tk.Label(bar, text="❔ " + t("Help"), font=font_small, bg=BG_color, fg=MUTED_color,
+                             cursor="hand2", padx=10)
+        help_link.pack(side="right")
+        help_link.bind("<Button-1>", open_help)
+
         for code, name in LANGUAGES:
             chosen = code == get_lang()
-            tk.Label(
+            choice = tk.Label(
                 bar, text=name, font=font_small if not chosen else ("Segoe UI", 10, "bold"),
                 bg=BG_color, fg=FG_color if chosen else MUTED_color,
                 cursor="" if chosen else "hand2", padx=10,
-            ).pack(side="left")
+            )
+            choice.pack(side="left")
             if not chosen:
-                bar.winfo_children()[-1].bind("<Button-1>", lambda event, c=code: self._set_language(c))
+                choice.bind("<Button-1>", lambda event, c=code: self._set_language(c))
 
     def _set_language(self, code):
         set_lang(code)

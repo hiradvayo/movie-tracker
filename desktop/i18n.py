@@ -10,8 +10,7 @@ The chosen language is saved in a small file in the app's data folder (language.
 is remembered for every profile. The environment variable MOVIE_TRACKER_LANG ("en" or "fa")
 overrides it, which is handy for testing.
 
-The window layout stays left to right (Tk cannot mirror a whole window), but all text is
-shown in Persian and Persian paragraphs read right to left by themselves.
+In Persian the window is also mirrored right to left (see rtl.py).
 """
 
 import os

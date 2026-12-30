@@ -18,6 +18,10 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <script>
+    // pick the saved theme before anything is drawn, so there is no dark flash in light mode
+    try { var p = localStorage.getItem("theme"); var l = p === "light" || (p !== "dark" && window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches); document.documentElement.dataset.theme = l ? "light" : "dark"; } catch (e) {}
+  </script>
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>

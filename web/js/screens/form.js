@@ -1,5 +1,5 @@
 // Add a movie, or edit one. One form for both.
-import { h } from "../util.js";
+import { h, todayISO } from "../util.js";
 import { t } from "../i18n.js";
 import { poster, chips, starRating, toast, chooseMatch } from "../ui.js";
 import { STATUS_LABELS, STATUSES, TYPE_LABELS, emptyMovie, movieFromOmdb, normalize } from "../movies.js";
@@ -25,6 +25,7 @@ export function renderForm(root, mode, title) {
     const input = h("input", {
       class: "input", value: draft[key] ?? "", autocomplete: "off", "aria-label": label, dir: "auto",
       inputmode: options.numeric ? "decimal" : null,
+      type: options.date ? "date" : null,
       autocapitalize: options.words ? "words" : null,
     });
     return { input, field: h("label", { class: "field" }, h("span", {}, label), input) };
@@ -35,6 +36,8 @@ export function renderForm(root, mode, title) {
   const runtimeField = text("Runtime", t("Runtime (e.g. 120)"), { numeric: true });
   const genreField = text("Genre", t("Genre (separate with commas)"), { words: true });
   const directorField = text("Director", t("Director"), { words: true });
+  const tagsField = text("Tags", t("Tags (separate with commas)"), { words: true });
+  const watchedField = text("Watched", t("Watched on"), { date: true });
   const imdbField = text("IMDB", t("IMDb (0 - 10)"), { numeric: true });
   const rottenField = text("Rotten Tomatoes", t("Rotten Tomatoes (0 - 100)"), { numeric: true });
   const seasonField = text("season", t("Season"), { numeric: true });
@@ -176,7 +179,12 @@ export function renderForm(root, mode, title) {
       "Personal Rating": ratingBox.value,
       season: seasonField.input.value,
       episode: episodeField.input.value,
+      Tags: tagsField.input.value,
+      Watched: watchedField.input.value,
     };
+
+    // Marking a movie as seen records the day, unless you already picked one.
+    if (movie.status === "Saw" && original?.status !== "Saw" && !String(movie.Watched).trim()) movie.Watched = todayISO();
 
     saveButton.disabled = true;
     try {
@@ -210,6 +218,7 @@ export function renderForm(root, mode, title) {
       h("div", { class: "field-row" }, yearField.field, runtimeField.field),
       genreField.field,
       directorField.field,
+      tagsField.field,
       seriesBox,
 
       h("div", { class: "section-title" }, t("RATINGS")),
@@ -218,6 +227,7 @@ export function renderForm(root, mode, title) {
 
       h("div", { class: "section-title" }, t("STATUS")),
       statusChips,
+      watchedField.field,
       h("div", { style: { height: "16px" } }),
       favorite
     )

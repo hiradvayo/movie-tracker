@@ -4,6 +4,7 @@ import { h } from "../util.js";
 import { t, getLang } from "../i18n.js";
 import { chips } from "../ui.js";
 import { pageShell } from "../shell.js";
+import { showTour } from "../tour.js";
 
 // Each section: [heading, [paragraphs or "- list item" lines]].
 const GUIDE = {
@@ -22,15 +23,22 @@ const GUIDE = {
       "- Many movies share a name, so you get a list with posters, years and types. Tap the right one. Use Show more results if yours is not there yet.",
       "- If you already have a movie with that name, the year is added to the title, for example Alien (2023), so both can be kept.",
       "- You can also fill everything in by hand, choose your own photo as the poster, and rate with half stars.",
+      "- Tags are your own lists: type Weekend, Family and the movie belongs to both.",
+      "- Watched on is filled with today's date when you mark something Saw. You can change or clear it.",
     ]],
     ["Your library", [
       "- The home screen shows posters. Tap a poster to open the movie, and the heart to mark a favorite.",
       "- Use the search box, the filter chips (All, Movies, Series, Watching, Dropped) and Sort to find things.",
+      "- Once a movie has tags, a second row of chips appears so you can open one list.",
       "- Cannot decide what to watch? Tap the dice (🎲) for a random pick from your Later list. Tap Pick another until you like one, then Open.",
       "- On a movie's page, Watch on opens a search for that title on Namava and Filimo. Edit changes it, Delete removes it.",
     ]],
     ["Statistics", [
       "The Stats tab shows how many titles you have, the average IMDb rating, your own average, favorites, and the split by type and by status.",
+      "- Year in review shows what you watched in one year: totals, hours, top rated, favorite genres and each month. Save as picture keeps or shares it.",
+    ]],
+    ["Light and dark", [
+      "Profile → Appearance: Auto follows your phone, or choose Light or Dark.",
     ]],
     ["Posters and OMDb", [
       "Details and posters come from OMDb. A key is built into the app, so it works right away. If lookups stop working, save your own free key on the Profile screen (omdbapi.com/apikey.aspx).",
@@ -70,15 +78,22 @@ const GUIDE = {
       "- چون فیلم‌های زیادی نام یکسان دارند، فهرستی همراه با پوستر، سال و نوع نمایش داده می‌شود. فیلم درست را انتخاب کنید. اگر فیلم شما هنوز نیست، «نتایج بیشتر» را بزنید.",
       "- اگر فیلمی با همان نام را از قبل دارید، سال به نام اضافه می‌شود، مثلاً Alien (2023)، تا هر دو نگه داشته شوند.",
       "- می‌توانید همه‌چیز را دستی هم پر کنید، عکس خودتان را به‌عنوان پوستر بگذارید و با نیم‌ستاره امتیاز بدهید.",
+      "- برچسب‌ها فهرست‌های خودتان هستند: بنویسید «آخر هفته، خانوادگی» تا فیلم در هر دو فهرست باشد.",
+      "- وقتی چیزی را «دیده‌شده» علامت بزنید، «تاریخ تماشا» با تاریخ امروز پر می‌شود. می‌توانید آن را تغییر دهید یا پاک کنید.",
     ]],
     ["کتابخانه‌ی شما", [
       "- صفحه‌ی اصلی پوسترها را نشان می‌دهد. با زدن روی پوستر فیلم باز می‌شود و با قلب می‌توانید آن را به علاقه‌مندی‌ها اضافه کنید.",
       "- با جستجو، دکمه‌های فیلتر (همه، فیلم‌ها، سریال‌ها، در حال تماشا، رها شده) و «مرتب‌سازی» دنبال فیلم بگردید.",
+      "- وقتی فیلمی برچسب داشته باشد، ردیف دومی از دکمه‌ها ظاهر می‌شود تا یک فهرست را باز کنید.",
       "- نمی‌دانید چه ببینید؟ روی تاس (🎲) بزنید تا یکی از فیلم‌های فهرست «بعداً» را تصادفی پیشنهاد بدهد. تا وقتی خوشتان بیاید «یکی دیگر» را بزنید، بعد «باز کردن».",
       "- در صفحه‌ی هر فیلم، «تماشا در» جستجوی آن را در نماوا و فیلیمو باز می‌کند. «ویرایش» آن را تغییر می‌دهد و «حذف» آن را پاک می‌کند.",
     ]],
     ["آمار", [
       "زبانه‌ی «آمار» تعداد عنوان‌ها، میانگین امتیاز IMDb، میانگین امتیاز خودتان، علاقه‌مندی‌ها و تفکیک بر اساس نوع و وضعیت را نشان می‌دهد.",
+      "- «مرور سال» نشان می‌دهد در یک سال چه دیده‌اید: تعداد، ساعت‌ها، بالاترین امتیازها، ژانرهای محبوب و هر ماه. با «ذخیره به صورت تصویر» آن را نگه دارید یا بفرستید.",
+    ]],
+    ["روشن و تیره", [
+      "پروفایل ← ظاهر برنامه: «خودکار» مثل تنظیم گوشی رفتار می‌کند، یا «روشن» یا «تیره» را انتخاب کنید.",
     ]],
     ["پوسترها و OMDb", [
       "اطلاعات و پوسترها از OMDb می‌آیند. یک کلید در خود برنامه گذاشته شده و فوراً کار می‌کند. اگر جستجو از کار افتاد، در صفحه‌ی «پروفایل» کلید رایگان خودتان را ذخیره کنید (omdbapi.com/apikey.aspx).",
@@ -142,6 +157,7 @@ export function renderHelp(root) {
   draw();
 
   pageShell(root, t("How to use Movie Tracker"), [
-    h("div", { class: "scroll" }, h("div", { class: "page" }, h("div", { class: "help-lang" }, picker), body)),
+    h("div", { class: "scroll" }, h("div", { class: "page" }, h("div", { class: "help-lang" }, picker),
+      h("button", { type: "button", class: "btn block", onclick: showTour }, t("Show the welcome tour again")), body)),
   ]);
 }

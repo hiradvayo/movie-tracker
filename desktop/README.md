@@ -25,12 +25,17 @@ It works on macOS, Windows and Linux.
 
 The login screen has **English | فارسی** at the bottom. You can also switch from the profile menu (top right); the app then returns to the login screen in the new language.
 
+### Help
+
+A short welcome tour appears the first time. **❔ Help** (bottom of the login screen, or the menu with your name) explains every screen, in either language.
+
 ### First start
 
 - Create a **profile** (a name and a password). Every profile has its own movies, stored in your user folder
   (`~/Library/Application Support/MovieTracker` on Mac, `%APPDATA%\MovieTracker` on Windows).
 - Press **Add Movie**, type a title, press **Fill from OMDb**, and pick the right match from the list with posters.
 - Click a poster to see the movie: ratings, status, and buttons that search Namava and Filimo.
+- **Tags** (in Add/Edit) make your own lists; they appear under **Filter**. **Stats → Year in review** sums up a year.
 
 ### Sign in with an account (optional)
 
@@ -94,12 +99,17 @@ python main.py        # در مک/لینوکس شاید لازم باشد: pytho
 
 پایین صفحه‌ی ورود **English | فارسی** هست. از منوی پروفایل (بالا سمت راست) هم می‌توانید عوض کنید؛ برنامه با زبان جدید به صفحه‌ی ورود برمی‌گردد.
 
+### راهنما
+
+بار اول یک معرفی کوتاه نمایش داده می‌شود. «❔ راهنما» (پایین صفحه‌ی ورود، یا منوی نام شما) همه‌ی صفحه‌ها را به هر دو زبان توضیح می‌دهد.
+
 ### اولین اجرا
 
 - یک **پروفایل** بسازید (نام و رمز عبور). هر پروفایل فیلم‌های جداگانه‌ی خودش را در پوشه‌ی کاربری شما دارد
   (در مک `~/Library/Application Support/MovieTracker` و در ویندوز `%APPDATA%\MovieTracker`).
 - «Add Movie» را بزنید، نام فیلم را بنویسید، «Fill from OMDb» را بزنید و فیلم درست را از فهرستِ همراه با پوستر انتخاب کنید.
 - روی پوستر بزنید تا صفحه‌ی فیلم باز شود: امتیازها، وضعیت و دکمه‌هایی که نماوا و فیلیمو را جستجو می‌کنند.
+- **برچسب‌ها** (در افزودن/ویرایش) فهرست‌های خودتان را می‌سازند و زیر «فیلتر» دیده می‌شوند. «آمار ← مرور سال» یک سال را جمع‌بندی می‌کند.
 
 ### ورود با حساب کاربری (اختیاری)
 

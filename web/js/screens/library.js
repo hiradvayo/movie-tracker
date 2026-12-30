@@ -2,7 +2,7 @@
 import { h, debounce } from "../util.js";
 import { t } from "../i18n.js";
 import { poster, chips, chooseSheet, surpriseSheet, toast } from "../ui.js";
-import { FILTERS, SORTS, view } from "../movies.js";
+import { FILTERS, SORTS, view, allTags } from "../movies.js";
 import { state, toggleFavorite } from "../state.js";
 import { tabShell, go } from "../shell.js";
 
@@ -56,13 +56,24 @@ export function renderLibrary(root) {
   const updateSortLabel = () => { sortButton.textContent = `↕ ${sortLabel()}`; };
   updateSortLabel();
 
+  // your own lists: one chip per tag, only when at least one movie has a tag
+  const tagRow = h("div", { class: "tag-row" });
+  function drawTags() {
+    const tags = allTags(state.movies);
+    if (ui.tag && !tags.some(([tag]) => tag.toLowerCase() === ui.tag.toLowerCase())) ui.tag = "";
+    tagRow.hidden = !tags.length;
+    tagRow.replaceChildren(chips([["", t("All lists")], ...tags.map(([tag, count]) => [tag, `${tag} (${count})`])], ui.tag || "", (value) => { ui.tag = value; draw(); }));
+  }
+  drawTags();
+
   const top = h("header", { class: "topbar" },
     h("div", { class: "brand" },
       h("div", { class: "brand-badge", "aria-hidden": "true" }, "🎬"),
       h("div", { class: "brand-text" }, h("strong", {}, "Movie Tracker"), subtitle)
     ),
     h("label", { class: "search" }, h("span", { "aria-hidden": "true" }, "🔍"), search, clear),
-    h("div", { class: "filter-row" }, filterChips, sortButton, diceButton)
+    h("div", { class: "filter-row" }, filterChips, sortButton, diceButton),
+    tagRow
   );
 
   // ---- the grid

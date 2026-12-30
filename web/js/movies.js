@@ -5,6 +5,7 @@ import { t } from "./i18n.js";
 export const SCHEMA_KEYS = [
   "Title", "Movie_type", "IMDB", "Rotten Tomatoes", "Personal Rating", "Genre",
   "Year", "status", "Runtime", "Director", "Favorite", "Poster", "season", "episode",
+  "Watched", "Tags",   // optional: the day it was watched (2026-12-31) and your own lists, "Weekend, Family"
 ];
 
 export const STATUSES = ["Saw", "Watching", "Later", "Dropped"];
@@ -26,6 +27,7 @@ export function emptyMovie() {
     Title: "", Movie_type: "movie", IMDB: "", "Rotten Tomatoes": "",
     "Personal Rating": "0.0", Genre: "", Year: "", status: "Later", Runtime: "",
     Director: "", Favorite: false, Poster: "", season: "", episode: "",
+    Watched: "", Tags: "",
   };
 }
 
@@ -61,6 +63,9 @@ export function tidy(input) {
   }
   if (movie["Personal Rating"] === "") movie["Personal Rating"] = "0.0";
 
+  movie.Tags = normalizeTags(movie.Tags);
+  movie.Watched = normalizeDigits(movie.Watched).trim();
+
   // Season and episode belong to series only.
   if (movie.Movie_type !== "series") {
     movie.season = "";
@@ -87,6 +92,9 @@ export function check(movie, otherKeys) {
   if (year && !/^\d{4}([-–]\d{0,4})?$/.test(year)) {
     return t("Year must be a 4-digit year, for example 2010.");
   }
+
+  const watched = String(movie.Watched ?? "").trim();
+  if (watched && !isRealDate(watched)) return t("Watched date must look like 2026-12-31.");
 
   for (const [key, label, high] of [
     ["IMDB", t("IMDb"), 10],
@@ -122,11 +130,12 @@ export const SORTS = [
 ];
 
 /** Apply the search box, the filter and the sort, in that order. */
-export function view(movies, { query = "", filter = "All", sort = "(A-Z)" } = {}) {
+export function view(movies, { query = "", filter = "All", sort = "(A-Z)", tag = "" } = {}) {
   const needle = query.trim().toLowerCase();
   let shown = movies.slice();
 
   if (needle) shown = shown.filter((m) => String(m.Title).toLowerCase().includes(needle));
+  if (tag) shown = shown.filter((m) => tagList(m).some((one) => one.toLowerCase() === tag.toLowerCase()));
 
   if (filter === "movie" || filter === "series") {
     shown = shown.filter((m) => String(m.Movie_type).toLowerCase() === filter);
@@ -258,4 +267,96 @@ export function parseImport(text, existingKeys) {
   }
 
   return result;
+}
+
+// ---------------------------------------------------------------------------
+// Tags ("lists") and the watched date
+// ---------------------------------------------------------------------------
+
+/** "weekend، Family ,family" -> "weekend, Family": split on commas (also the Persian one), trim, drop repeats. */
+export function normalizeTags(text) {
+  const seen = new Set();
+  const tags = [];
+
+  for (const raw of String(text ?? "").split(/[,\u060c;\n]+/)) {
+    const tag = raw.replace(/\s+/g, " ").trim().slice(0, 24);
+    if (tag && !seen.has(tag.toLowerCase())) {
+      seen.add(tag.toLowerCase());
+      tags.push(tag);
+    }
+  }
+
+  return tags.slice(0, 12).join(", ");
+}
+
+/** A movie's tags as a list. */
+export function tagList(movie) {
+  return normalizeTags(movie.Tags).split(", ").filter(Boolean);
+}
+
+/** Every tag in the library with how many movies use it, most used first: [[tag, count]]. */
+export function allTags(movies) {
+  const counts = new Map();
+  const names = new Map();
+
+  for (const movie of movies) {
+    for (const tag of tagList(movie)) {
+      const key = tag.toLowerCase();
+      counts.set(key, (counts.get(key) || 0) + 1);
+      if (!names.has(key)) names.set(key, tag);
+    }
+  }
+
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || names.get(a[0]).localeCompare(names.get(b[0])))
+    .map(([key, count]) => [names.get(key), count]);
+}
+
+/** True for a real calendar day written as 2026-12-31. */
+export function isRealDate(text) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (!match) return false;
+  const [, year, month, day] = match.map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
+// ---------------------------------------------------------------- year in review
+
+const minutes = (movie) => Number(String(movie.Runtime).match(/\d+/)?.[0] || 0);
+const score = (movie) => Number(movie["Personal Rating"]) || 0;
+
+/** The years that have something to show, newest first. */
+export function reviewYears(movies) {
+  const years = movies.filter((m) => m.status === "Saw" && isRealDate(m.Watched || "")).map((m) => m.Watched.slice(0, 4));
+  return [...new Set(years)].sort().reverse();
+}
+
+/** Everything the "Year in review" screen says about one year. */
+export function review(movies, year) {
+  const seen = movies.filter((m) => m.status === "Saw" && isRealDate(m.Watched || "") && m.Watched.startsWith(`${year}-`));
+
+  const months = Array(12).fill(0);
+  const genres = new Map();
+  for (const movie of seen) {
+    months[Number(movie.Watched.slice(5, 7)) - 1] += 1;
+    for (const genre of String(movie.Genre).split(",").map((g) => g.trim()).filter((g) => g && g !== "N/A")) {
+      genres.set(genre, (genres.get(genre) || 0) + 1);
+    }
+  }
+
+  const rated = seen.filter((m) => score(m) > 0);
+  const films = seen.filter((m) => m.Movie_type !== "series");
+
+  return {
+    total: seen.length,
+    films: films.length,
+    series: seen.length - films.length,
+    hours: Math.round(films.reduce((sum, m) => sum + minutes(m), 0) / 60),   // a series' runtime is one episode
+    average: rated.length ? rated.reduce((sum, m) => sum + score(m), 0) / rated.length : null,
+    favorites: seen.filter((m) => m.Favorite).length,
+    genres: [...genres].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3),
+    months,
+    top: rated.slice().sort((a, b) => score(b) - score(a) || String(a.Title).localeCompare(String(b.Title))).slice(0, 3),
+  };
 }

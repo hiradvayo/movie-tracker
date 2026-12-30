@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0
+- **Lists with tags**: give a movie tags such as *Weekend* or *Family* and open that list with one tap (PC, phone, bot)
+- **Watched on**: the date is filled in when you mark something *Saw*, and you can edit it
+- **Year in review** (phone and PC): totals, hours, top rated, favorite genres, month by month. The phone saves it as a picture; the PC saves it as a web page
+- **Light theme** for the phone app (Auto / Light / Dark, on the Profile screen)
+- **Welcome tour** on first launch and, on the PC, a **Help window**, both in English and فارسی
+- **The PC window is right to left in Persian**
+
 ## 1.4.0
 - **PC app in Persian**: pick English or فارسی on the login screen (or in the profile menu). All screens, messages and genre names are translated; the window layout stays left to right
 - **Telegram bot**: adding a movie now shows the matches as a poster album with a numbered list, like the apps do (and a title that already exists gets its year added)

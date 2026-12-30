@@ -8,9 +8,12 @@ import { renderLibrary } from "./screens/library.js";
 import { renderDetail } from "./screens/detail.js";
 import { renderForm } from "./screens/form.js";
 import { renderStats } from "./screens/stats.js";
+import { renderReview } from "./screens/review.js";
 import { renderSettings } from "./screens/settings.js";
 import { renderHelp } from "./screens/help.js";
 import { t } from "./i18n.js";
+import "./theme.js";
+import { maybeShowTour } from "./tour.js";
 import { replace } from "./shell.js";
 
 const root = document.getElementById("app");
@@ -72,6 +75,7 @@ function route() {
   switch (name) {
     case "":        return renderLibrary(root);
     case "stats":   return renderStats(root);
+    case "review":  return renderReview(root);
     case "settings": return renderSettings(root, { onLogout: logout });
     case "help":    return renderHelp(root);
     case "movie":   return renderDetail(root, argument);
@@ -82,6 +86,7 @@ function route() {
 }
 
 async function boot() {
+  maybeShowTour();
   window.addEventListener("hashchange", route);
   window.addEventListener("online", refreshFromCloud);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refreshFromCloud(); });

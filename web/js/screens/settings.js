@@ -10,8 +10,9 @@ import * as cloud from "../cloud.js";
 import * as sync from "../sync.js";
 import { tabShell, go } from "../shell.js";
 import { chips } from "../ui.js";
+import { THEMES, getTheme, setTheme } from "../theme.js";
 
-export const APP_VERSION = "1.3.0";
+export const APP_VERSION = "1.5.0";
 
 export function renderSettings(root, { onLogout }) {
   const profile = state.profile;
@@ -246,6 +247,12 @@ export function renderSettings(root, { onLogout }) {
     chips(LANGUAGES, getLang(), (value) => { if (value !== getLang()) setLang(value); })
   );
 
+  // ---- appearance
+  const themeCard = h("section", { class: "settings-card" },
+    h("h3", {}, t("Appearance")),
+    chips(THEMES, getTheme(), (value) => setTheme(value))
+  );
+
   // ---- help
   const helpCard = h("section", { class: "settings-card" },
     h("h3", {}, t("Help")),
@@ -257,7 +264,7 @@ export function renderSettings(root, { onLogout }) {
 
   tabShell(root, "settings", [
     h("header", { class: "pagebar", style: { paddingInlineStart: "16px" } }, h("h1", {}, t("👤  Profile"))),
-    h("div", { class: "scroll" }, h("div", { class: "page" }, accountCard, languageCard, helpCard, keyCard, importCard, posterCard, backupCard, installCard, appleCard, about)),
+    h("div", { class: "scroll" }, h("div", { class: "page" }, accountCard, languageCard, themeCard, helpCard, keyCard, importCard, posterCard, backupCard, installCard, appleCard, about)),
   ]);
 }
 

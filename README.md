@@ -34,10 +34,13 @@ Keep track of every movie and series you have watched, want to watch, or dropped
 | 🖼 **Poster library** | A poster grid with search, filters (All / Movies / Series / Watching / Dropped) and sorting. |
 | 🔍 **Fill from OMDb** | Type a title, and pick the right one from a list **with posters**, years and types: many movies share a name. Details and poster are filled in for you. |
 | 🎲 **Surprise me** | Cannot decide? One tap picks a random movie from your *Later* list. |
+| 🏷 **Your own lists** | Add tags such as *Weekend* or *Family* and open that list with one tap. |
+| ✨ **Year in review** | What you watched this year: totals, hours, top rated, genres and each month. |
+| 🌓 **Light or dark** | The phone app follows your phone, or choose one. |
 | ⭐ **Your ratings** | Half-star personal ratings next to IMDb and Rotten Tomatoes, favorites, status, and statistics. |
 | ▶ **Where to watch** | One tap opens a search for the title on Namava and Filimo. |
 | ☁️ **Accounts that follow you** | Sign in on any device and see the same movies and posters. Changes made offline are sent later. *(optional, free)* |
-| 🌐 **English and فارسی** | The phone app is fully translated with right-to-left layout; the PC app shows Persian text; the Telegram bot is Persian. A help guide in both languages is built in. |
+| 🌐 **English and فارسی** | The phone and PC apps are fully translated with right-to-left layout; the Telegram bot is Persian. A welcome tour and a help guide in both languages are built in. |
 | 🤖 **Telegram bot** | Look at, search and add to your collection from Telegram, with the same poster match list. *(optional)* |
 | 💾 **Your data stays yours** | Backups and imports as plain files, posters included. Nothing is sold or shared. |
 

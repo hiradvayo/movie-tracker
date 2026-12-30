@@ -11,6 +11,7 @@ Two rules protect the data:
 Writes are never done without a change function that the caller provides.
 """
 
+import extras
 import datetime
 import os
 import shutil
@@ -102,7 +103,10 @@ def update_movie(key, changes):
         target = movie_adapter.find_by_key(movies, key)
         if target is None:
             raise ValueError("movie not found")
+        previous = target.get("status")
         target.update(changes)
+        if "status" in changes:
+            extras.stamp_watched(target, previous)
         return target.get("Title", "")
 
     return change

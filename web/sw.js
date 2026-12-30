@@ -2,7 +2,7 @@
 //
 // IMPORTANT: change VERSION every time any app file changes. That is what makes
 // phones that already have the app download the new files.
-const VERSION = "1.3.0";
+const VERSION = "1.5.0";
 
 const SHELL = `shell-${VERSION}`;
 const IMAGES = "posters-v1";
@@ -26,11 +26,14 @@ const FILES = [
   "js/shell.js",
   "js/i18n.js",
   "js/fa.js",
+  "js/theme.js",
+  "js/tour.js",
   "js/screens/login.js",
   "js/screens/library.js",
   "js/screens/detail.js",
   "js/screens/form.js",
   "js/screens/stats.js",
+  "js/screens/review.js",
   "js/screens/settings.js",
   "js/screens/help.js",
   "icons/icon-192.png",

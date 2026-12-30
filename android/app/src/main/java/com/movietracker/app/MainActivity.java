@@ -6,6 +6,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
+import android.util.Base64;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -46,7 +47,7 @@ public class MainActivity extends Activity {
 
     private WebView webView;
     private ValueCallback<Uri[]> pendingImagePicker;
-    private String pendingSaveText;
+    private byte[] pendingSaveBytes;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -137,14 +138,26 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
-                    startSave(fileName, mimeType, text);
+                    startSave(fileName, mimeType, text.getBytes(StandardCharsets.UTF_8));
+                }
+            });
+        }
+
+        /** For files that are not text, such as the Year in review picture. */
+        @JavascriptInterface
+        public void saveBase64(final String fileName, final String mimeType, final String base64) {
+            final byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    startSave(fileName, mimeType, bytes);
                 }
             });
         }
     }
 
-    private void startSave(String fileName, String mimeType, String text) {
-        pendingSaveText = text;
+    private void startSave(String fileName, String mimeType, byte[] bytes) {
+        pendingSaveBytes = bytes;
 
         Intent save = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         save.addCategory(Intent.CATEGORY_OPENABLE);
@@ -154,17 +167,17 @@ public class MainActivity extends Activity {
         try {
             startActivityForResult(save, REQUEST_SAVE_FILE);
         } catch (ActivityNotFoundException e) {
-            pendingSaveText = null;
+            pendingSaveBytes = null;
             Toast.makeText(this, "This phone cannot save files from here", Toast.LENGTH_LONG).show();
         }
     }
 
-    private void writeText(Uri uri, String text) {
+    private void writeFile(Uri uri, byte[] bytes) {
         try (OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
             if (out == null) {
                 throw new IOException("no output stream");
             }
-            out.write(text.getBytes(StandardCharsets.UTF_8));
+            out.write(bytes);
             Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();
         } catch (IOException e) {
             Toast.makeText(this, "Could not save the file", Toast.LENGTH_LONG).show();
@@ -200,10 +213,10 @@ public class MainActivity extends Activity {
 
         } else if (requestCode == REQUEST_SAVE_FILE) {
             if (resultCode == RESULT_OK && data != null && data.getData() != null
-                    && pendingSaveText != null) {
-                writeText(data.getData(), pendingSaveText);
+                    && pendingSaveBytes != null) {
+                writeFile(data.getData(), pendingSaveBytes);
             }
-            pendingSaveText = null;
+            pendingSaveBytes = null;
         }
     }
 

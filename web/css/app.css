@@ -13,6 +13,11 @@
   --danger: #f87171;
   --good: #22c55e;
   --radius: 16px;
+  --surface2: #24243a;
+  --surface3: #2a2547;
+  --scrim: rgba(5, 5, 10, 0.66);
+  --tag-bg: #1a1a28;
+  color-scheme: dark;
   --nav-height: 64px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -137,7 +142,7 @@ button { cursor: pointer; }
   aspect-ratio: 2 / 3;
   overflow: hidden;
   border-radius: 14px;
-  background: #24243a;
+  background: var(--surface2);
 }
 .poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .poster-fallback { position: absolute; inset: 0; display: grid; place-items: center; font-size: 44px; opacity: 0.55; }
@@ -150,7 +155,7 @@ button { cursor: pointer; }
   max-width: calc(100% - 32px);
   padding: 12px 18px;
   border-radius: 12px;
-  background: #2a2547; border: 1px solid var(--border);
+  background: var(--surface3); border: 1px solid var(--border);
   opacity: 0; pointer-events: none;
   transition: opacity 0.18s, transform 0.18s;
   z-index: 60;
@@ -163,7 +168,7 @@ button { cursor: pointer; }
   position: fixed; inset: 0; z-index: 50;
   display: flex; align-items: flex-end; justify-content: center;
   padding: 0;
-  background: rgba(5, 5, 10, 0.66);
+  background: var(--scrim);
   opacity: 0; transition: opacity 0.16s;
 }
 .overlay.show { opacity: 1; }
@@ -317,7 +322,7 @@ button { cursor: pointer; }
 .detail-main h2 { font-size: 24px; line-height: 1.15; word-break: break-word; }
 .detail-main .sub { margin-top: 6px; color: var(--muted); }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.tag { padding: 3px 10px; border-radius: 6px; background: #1a1a28; color: var(--accent-hover); font-size: 13px; }
+.tag { padding: 3px 10px; border-radius: 6px; background: var(--tag-bg); color: var(--accent-hover); font-size: 13px; }
 .tag.status-Saw { background: var(--good); color: #052e16; }
 .tag.status-Watching { background: var(--accent); color: #fff; }
 .tag.status-Later { background: var(--star); color: #2a2100; }
@@ -479,3 +484,55 @@ input, select, textarea { font-size: 16px; }
 .surprise-card { display: flex; gap: 16px; align-items: center; margin: 8px 0 18px; }
 .surprise-card .poster.big { width: 110px; flex: none; border-radius: 12px; }
 .surprise-card .result-text strong { font-size: 19px; }
+
+/* ------------------------------------------------------ lists (tags) */
+.tag-row { padding: 0 14px 10px; }
+.tag-row .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.tag-row .chips::-webkit-scrollbar { display: none; }
+.tag.list { border: 0; cursor: pointer; }
+
+/* ------------------------------------------------------------- light theme */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f3fb;
+  --card: #ffffff;
+  --input: #ebe8f5;
+  --fg: #1b1830;
+  --muted: #5d5878;
+  --accent: #7c3aed;
+  --accent-hover: #6d28d9;
+  --border: #d8d2ec;
+  --star: #c98a00;
+  --danger: #dc2626;
+  --good: #16a34a;
+  --surface2: #e9e5f4;
+  --surface3: #ddd6f3;
+  --scrim: rgba(27, 24, 48, 0.45);
+  --tag-bg: #ece7fa;
+}
+:root[data-theme="light"] .tag.status-Later { color: #2a2100; }
+:root[data-theme="light"] .tile, :root[data-theme="light"] .card, :root[data-theme="light"] .result,
+:root[data-theme="light"] .profile-card, :root[data-theme="light"] .settings-card { box-shadow: 0 1px 2px rgba(27, 24, 48, 0.06); }
+
+/* ---------------------------------------------------------- year in review */
+
+.review-hero { text-align: center; padding: 18px 0 16px; }
+.review-hero b { display: block; font-size: 72px; line-height: 1.1; color: var(--accent); }
+.review-hero span { color: var(--muted); }
+.review-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+.review-list li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.review-list li b { flex: none; color: var(--accent); }
+.review-save { margin-top: 20px; }
+
+/* ------------------------------------------------------------ welcome tour */
+
+.tour { z-index: 55; }
+.tour-box { text-align: center; }
+.tour-lang { display: flex; justify-content: center; gap: 6px; margin-bottom: 8px; }
+.tour-lang button { padding: 5px 14px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: 13px; }
+.tour-lang button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.tour-icon { font-size: 56px; margin: 6px 0; }
+.tour-box p { min-height: 4.5em; }
+.tour-dots { display: flex; justify-content: center; gap: 7px; margin-bottom: 8px; }
+.tour-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+.tour-dots i.on { background: var(--accent); }

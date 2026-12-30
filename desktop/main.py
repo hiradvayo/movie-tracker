@@ -17,6 +17,7 @@ os.chdir(APP_FOLDER)
 from storage import load_movies, save_movies
 from gui import MovieTrackerGUI
 import login
+import help_window
 
 
 def run_session():
@@ -29,6 +30,7 @@ def run_session():
     root = tk.Tk()
 
     screen = login.LoginScreen(root, APP_FOLDER)
+    root.after(300, lambda: help_window.maybe_show_tour(root))
     root.mainloop()
 
     profile = screen.profile

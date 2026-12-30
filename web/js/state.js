@@ -7,7 +7,7 @@ import { check, normalize, tidy, titleKey } from "./movies.js";
 export const state = {
   profile: null,
   movies: [],
-  ui: { query: "", filter: "All", sort: "(A-Z)", scroll: 0 },
+  ui: { query: "", filter: "All", sort: "(A-Z)", tag: "", scroll: 0 },
   installEvent: null,
 };
 
@@ -15,7 +15,7 @@ export async function startSession(profile) {
   state.profile = profile;
   store.session.profileId = profile.id;
   state.movies = await store.loadMovies(profile.id);
-  state.ui = { query: "", filter: "All", sort: "(A-Z)", scroll: 0 };
+  state.ui = { query: "", filter: "All", sort: "(A-Z)", tag: "", scroll: 0 };
 }
 
 export function endSession() {

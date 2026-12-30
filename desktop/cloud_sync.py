@@ -39,6 +39,7 @@ POSTERS_FOLDER = "posters"
 SCHEMA_KEYS = [
     "Title", "Movie_type", "IMDB", "Rotten Tomatoes", "Personal Rating", "Genre",
     "Year", "status", "Runtime", "Director", "Favorite", "Poster", "season", "episode",
+    "Watched", "Tags",
 ]
 
 
@@ -354,7 +355,8 @@ class Sync:
                     self._enqueue({"op": "del", "key": key})
 
             for key, movie in current.items():
-                if snapshot.get(key) != movie:
+                # the saved copy may come from before a field was added: compare like with like
+                if key not in snapshot or normalize(snapshot[key]) != movie:
                     cloud_movie = dict(movie)
                     cloud_movie["Poster"] = poster_to_data_url(self.folder, movie["Poster"])
                     self._enqueue({"op": "put", "key": key, "movie": cloud_movie})

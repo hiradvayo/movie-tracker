@@ -1,3 +1,5 @@
+import extras
+import rtl
 import tkinter as tk
 from tkinter import ttk, messagebox
 import requests
@@ -620,6 +622,8 @@ class MovieTrackerGUI:
     def __init__(self, root, movies, save, profile_name=None, on_logout=None,
                  data_folder=None):
 
+        rtl.install(root)          # Persian reads right to left
+
         self.root = root
         self.profile_name = profile_name
         self.on_logout = on_logout
@@ -815,6 +819,7 @@ class MovieTrackerGUI:
                     ("password", t("Change password")),
                     ("folder", t("Open my data folder")),
                     ("language", "English" if get_lang() == "fa" else "فارسی"),
+                    ("help", t("Help")),
                 ],
                 command=self.on_profile_action,
                 fixed_text=f"👤  {self.profile_name}"
@@ -919,7 +924,7 @@ class MovieTrackerGUI:
             0, 0, window=self.search_entry, anchor="w", height=28
         )
 
-        search_box.create_text(
+        icon_item = search_box.create_text(
             26, search_height / 2, text="🔍", font=font_normal, fill=MUTED_color
         )
 
@@ -948,6 +953,13 @@ class MovieTrackerGUI:
                 radius=19, fill=INPUT_color, outline="", tags="pill"
             )
             search_box.tag_lower("pill")
+
+            if rtl.is_rtl():      # the magnifier on the right, the ✕ on the left
+                search_box.coords(entry_window, 44, search_height / 2)
+                search_box.itemconfigure(entry_window, width=max(20, width - 48 - 44))
+                search_box.coords(icon_item, width - 26, search_height / 2)
+                search_box.coords(clear_item, 26, search_height / 2)
+                return
 
             search_box.coords(entry_window, 48, search_height / 2)
             search_box.itemconfigure(entry_window, width=max(20, width - 48 - 44))
@@ -1765,6 +1777,8 @@ class MovieTrackerGUI:
 
         director_entry = row(details, (t("Director"), make_entry))
 
+        tags_entry = row(details, (t("Tags  (separate with commas)"), make_entry))
+
         ratings = section(t("RATINGS"))
 
         imdb_entry, rotten_entry = row(
@@ -1782,6 +1796,8 @@ class MovieTrackerGUI:
             [("Saw", t("✅ Saw")), ("Watching", t("▶ Watching")),
              ("Later", t("⏰ Later")), ("Dropped", t("⏹ Dropped"))]
         )))
+
+        watched_entry = row(status_section, (t("Watched on  (like 2026-12-31)"), make_entry))
 
         series_frame = section(t("SERIES"))
         holder["series"] = series_frame
@@ -1804,6 +1820,8 @@ class MovieTrackerGUI:
             "Personal Rating": stars,
             "Runtime": runtime_entry,
             "Director": director_entry,
+            "Tags": tags_entry,
+            "Watched": watched_entry,
             "status": status_chips,
             "season": season_entry,
             "episode": episode_entry,
@@ -1833,6 +1851,10 @@ class MovieTrackerGUI:
         year = str(movie.get("Year", "")).strip()
         if year and not re.fullmatch(r"\d{4}([-\u2013]\d{0,4})?", year):
             return t("Year must be a 4-digit year, for example 2010.")
+
+        watched = str(movie.get("Watched", "")).strip()
+        if watched and not extras.is_real_date(watched):
+            return t("Watched date must look like 2026-12-31.")
 
         for key, label, high in (("IMDB", t("IMDb"), 10),
                                  ("Rotten Tomatoes", t("Rotten Tomatoes"), 100),
@@ -1870,6 +1892,8 @@ class MovieTrackerGUI:
             "Director": form["Director"].get().strip(),
             "Favorite": form["Favorite"].get(),
             "Poster": form["Poster"].get(),
+            "Tags": extras.normalize_tags(form["Tags"].get()),
+            "Watched": extras.clean_date(form["Watched"].get()),
         }
         if form["Movie_type"].get() == "series" :
 
@@ -1904,7 +1928,7 @@ class MovieTrackerGUI:
         defaults = dict.fromkeys(
             ("Title", "Movie_type", "Genre", "Year", "IMDB", "Rotten Tomatoes",
              "Personal Rating", "status", "Runtime", "Director", "season",
-             "episode", "Poster"),
+             "episode", "Poster", "Tags", "Watched"),
             ""
         )
         defaults["Favorite"] = False
@@ -1989,6 +2013,9 @@ class MovieTrackerGUI:
             
             )
 
+
+        form["Tags"].insert(0, movie["Tags"])
+        form["Watched"].insert(0, movie["Watched"])
 
         form["Favorite"].set(movie["Favorite"])
 
@@ -2145,6 +2172,7 @@ class MovieTrackerGUI:
                 show_error(problem)
                 return
 
+            extras.stamp_watched(new_movie)
             self.movies.append(new_movie)
             self.save()
             self.refresh_view()
@@ -2440,6 +2468,13 @@ class MovieTrackerGUI:
             pady=3
         ).pack(side="right")
 
+        tags = extras.split_tags(movie.get("Tags"))
+        if tags:
+            tk.Label(
+                info, text="   ".join(f"🏷 {tag}" for tag in tags), font=font_small,
+                bg=BG_color, fg=ACCENT_HOVER, anchor="w", justify="left", wraplength=480
+            ).pack(fill="x", pady=(10, 0))
+
         # Rating tiles
         tiles = tk.Frame(info, bg=BG_color)
         tiles.pack(fill="x", pady=(22, 0))
@@ -2489,6 +2524,8 @@ class MovieTrackerGUI:
         facts.pack(fill="x", pady=(24, 0))
 
         fact_rows = [(t("Director"), clean("Director"))]
+        if str(movie.get("Watched", "")).strip():
+            fact_rows.append((t("Watched on"), clean("Watched")))
 
         if movie.get("Movie_type", "").lower() == "series":
             fact_rows.append((t("Season"), clean("season")))
@@ -2667,6 +2704,7 @@ class MovieTrackerGUI:
 
             poster_path = movie.get("Poster", "")
 
+            extras.stamp_watched(updated_movie, movie.get("status"))
             movie.update(updated_movie)
 
             if poster_path:
@@ -2699,7 +2737,7 @@ class MovieTrackerGUI:
 
         statistics_window.title(t("Statistics"))
 
-        statistics_window.geometry("420x620")
+        statistics_window.geometry("420x680")
         statistics_window.configure(bg=BG_color)
 
         movie_cou = 0
@@ -2752,6 +2790,12 @@ class MovieTrackerGUI:
             fg=FG_color
         )
         header_label.pack(anchor="w", padx=25, pady=(20, 10))
+
+        ColorButton(
+            statistics_window, text=t("✨ Year in review"), command=self.year_in_review,
+            font=font_button, bg=ACCENT_color, fg=FG_color,
+            activebackground=ACCENT_HOVER, activeforeground=FG_color, pady=8
+        ).pack(fill="x", padx=25, pady=(0, 12))
 
         # ---- Highlight card: total movies + average IMDb ----
 
@@ -2856,6 +2900,11 @@ class MovieTrackerGUI:
         )
 
 
+    def year_in_review(self):
+        import review_window  # imported here: review_window.py imports this file
+        return review_window.open_review(self)
+
+
     def refresh_cards(self):
 
         canvas_width = self.canvas.winfo_width()
@@ -2912,7 +2961,11 @@ class MovieTrackerGUI:
     def on_profile_action(self, value):
         """The profile menu in the top bar."""
 
-        if value == "switch":
+        if value == "help":
+            import help_window  # imported here: help_window.py imports this file
+            help_window.show_help(self.root)
+
+        elif value == "switch":
             if self.on_logout:
                 self.on_logout()
 
@@ -2965,6 +3018,17 @@ class MovieTrackerGUI:
         self.root.after(40, lambda: self.canvas.yview_moveto(top))
 
 
+    def _update_filter_options(self):
+        """Offer your own tags under the fixed filters."""
+        fixed = [(v, text) for v, text in self.filter_box._choices if not v.startswith("tag:")]
+        tags = [("tag:" + tag, f"🏷 {tag} ({count})") for tag, count in extras.all_tags(self.movies)]
+        self.filter_box._choices = fixed + tags
+
+        chosen = self.filter_box.get()
+        if chosen.startswith("tag:"):
+            same = [v for v, _text in tags if v.lower() == chosen.lower()]
+            self.filter_box.set(same[0] if same else "All")     # the tag may be gone
+
     def update_movies_view(self, event=None):
         """Apply the search, filter and sort controls and redraw the cards."""
 
@@ -2985,9 +3049,13 @@ class MovieTrackerGUI:
                 if query in str(movie.get("Title", "")).lower()
             ]
 
+        self._update_filter_options()
         filter_value = self.filter_box.get()
 
-        if filter_value in ("movie", "series"):
+        if filter_value.startswith("tag:"):
+            movies_show = [m for m in movies_show if extras.has_tag(m, filter_value[4:])]
+
+        elif filter_value in ("movie", "series"):
             movies_show = [
                 movie for movie in movies_show
                 if str(movie.get("Movie_type", "")).lower() == filter_value

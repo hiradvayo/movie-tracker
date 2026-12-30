@@ -87,3 +87,10 @@ export function initial(name) {
 export function dateOnly(iso) {
   return iso ? String(iso).slice(0, 10) : "";
 }
+
+/** Today as "2026-12-31" (the phone's own date, not UTC). */
+export function todayISO() {
+  const now = new Date();
+  const two = (n) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+}

@@ -1,6 +1,6 @@
 // Navigation helpers and the bottom tab bar.
 import { h } from "./util.js";
-import { t, isRtl } from "./i18n.js";
+import { t } from "./i18n.js";
 
 export function go(path) {
   location.hash = `#${path}`;
@@ -37,7 +37,7 @@ export function tabShell(root, active, content) {
 /** A secondary screen with a back arrow and a title (no tab bar). */
 export function pageShell(root, title, content, { actions = [] } = {}) {
   const bar = h("header", { class: "pagebar" },
-    h("button", { type: "button", class: "icon-btn", "aria-label": t("Back"), onclick: back }, isRtl() ? "→" : "←"),
+    h("button", { type: "button", class: "icon-btn", "aria-label": t("Back"), onclick: back }, "←"),
     h("h1", {}, title),
     ...actions
   );

@@ -1,5 +1,4 @@
 import extras
-import rtl
 import tkinter as tk
 from tkinter import ttk, messagebox
 import requests
@@ -622,8 +621,6 @@ class MovieTrackerGUI:
     def __init__(self, root, movies, save, profile_name=None, on_logout=None,
                  data_folder=None):
 
-        rtl.install(root)          # Persian reads right to left
-
         self.root = root
         self.profile_name = profile_name
         self.on_logout = on_logout
@@ -924,7 +921,7 @@ class MovieTrackerGUI:
             0, 0, window=self.search_entry, anchor="w", height=28
         )
 
-        icon_item = search_box.create_text(
+        search_box.create_text(
             26, search_height / 2, text="🔍", font=font_normal, fill=MUTED_color
         )
 
@@ -953,13 +950,6 @@ class MovieTrackerGUI:
                 radius=19, fill=INPUT_color, outline="", tags="pill"
             )
             search_box.tag_lower("pill")
-
-            if rtl.is_rtl():      # the magnifier on the right, the ✕ on the left
-                search_box.coords(entry_window, 44, search_height / 2)
-                search_box.itemconfigure(entry_window, width=max(20, width - 48 - 44))
-                search_box.coords(icon_item, width - 26, search_height / 2)
-                search_box.coords(clear_item, 26, search_height / 2)
-                return
 
             search_box.coords(entry_window, 48, search_height / 2)
             search_box.itemconfigure(entry_window, width=max(20, width - 48 - 44))
@@ -3265,7 +3255,13 @@ class MovieTrackerGUI:
 
             self.run_in_background(work, done)
 
+        listed = set()
+
         def add_row(match):
+            if match.get("imdbID"):
+                if match["imdbID"] in listed:
+                    return
+                listed.add(match["imdbID"])
             row = tk.Frame(
                 rows, bg=CARD_color, highlightthickness=1,
                 highlightbackground=BORDER_color, cursor="hand2"

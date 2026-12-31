@@ -105,7 +105,6 @@ def _language_row(parent, current, choose):
 
 def _window(parent, width, height):
     window = tk.Toplevel(parent, bg=gui.BG_color)
-    window.rtl_skip = True      # these windows follow their own language buttons
     window.geometry(f"{width}x{height}")
     window.resizable(False, False)
     window.bind("<Escape>", lambda event: window.destroy())
@@ -127,7 +126,6 @@ def show_tour(parent):
         words, steps = WORDS[language], TOUR[language]
         icon, title, text = steps[step]
         last = step == len(steps) - 1
-        rtl = language == "fa"
 
         for child in window.winfo_children():
             child.destroy()
@@ -144,8 +142,8 @@ def show_tour(parent):
         buttons.pack(side="bottom", fill="x", padx=24, pady=18)
         forward = window.destroy if last else lambda: go(1)
         backward = window.destroy if step == 0 else lambda: go(-1)
-        _button(buttons, words["start" if last else "next"], forward, main=True).pack(side="left" if rtl else "right")
-        _button(buttons, words["skip" if step == 0 else "back"], backward).pack(side="right" if rtl else "left")
+        _button(buttons, words["start" if last else "next"], forward, main=True).pack(side="right")
+        _button(buttons, words["skip" if step == 0 else "back"], backward).pack(side="left")
 
         dots = "  ".join("●" if i == step else "○" for i in range(len(steps)))
         tk.Label(window, text=dots, bg=gui.BG_color, fg=gui.ACCENT_color).pack(side="bottom")
@@ -201,7 +199,7 @@ def show_help(parent):
             for child in frame.winfo_children():
                 child.destroy()
 
-        _language_row(top, language, choose).pack(side="right" if rtl else "left")
+        _language_row(top, language, choose).pack(side="left")
 
         for heading, text in GUIDE[language]:
             anchor = "e" if rtl else "w"
@@ -210,8 +208,8 @@ def show_help(parent):
             tk.Label(body, text=text, font=("Segoe UI", 11), bg=gui.BG_color, fg=gui.FG_color, anchor=anchor,
                      justify="right" if rtl else "left", wraplength=500).pack(fill="x")
 
-        _button(bottom, words["close"], window.destroy).pack(side="left" if rtl else "right")
-        _button(bottom, words["again"], lambda: show_tour(window), main=True).pack(side="right" if rtl else "left")
+        _button(bottom, words["close"], window.destroy).pack(side="right")
+        _button(bottom, words["again"], lambda: show_tour(window), main=True).pack(side="left")
         canvas.yview_moveto(0)
 
     def choose(language):

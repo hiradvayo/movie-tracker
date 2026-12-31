@@ -1,3 +1,4 @@
+import datetime
 import os
 import sys
 import unittest
@@ -47,6 +48,32 @@ class RankTests(unittest.TestCase):
     def test_missing_poster_values_count_as_no_poster(self):
         items = [{"Title": "A", "Poster": None}, {"Title": "B", "Poster": ""}, {"Title": "C", "Poster": "http://p"}]
         self.assertEqual(api.rank_results("q", items)[0]["Title"], "C")
+
+
+class FindingNewTitlesTests(unittest.TestCase):
+    """Fake OMDb: a common name, with the newest one far down the list."""
+
+    def fake(self, url, params, timeout):
+        def item(title, year, ident):
+            return {"Title": title, "Year": year, "imdbID": ident, "Type": "movie", "Poster": "N/A"}
+        if "y" not in params:
+            if params["s"] == "The Body":
+                return answer({"Response": "True", "totalResults": "516", "Search": [item("The Body", "2012", "tt1")]})
+            return answer({"Response": "False", "Error": "Movie not found!"})
+        if str(params["y"]) == str(datetime.date.today().year):
+            return answer({"Response": "True", "totalResults": "2", "Search": [
+                item("The Body", "new", "tt2"), item("How the Body Heals", "new", "tt3")]})
+        return answer({"Response": "False", "Error": "Movie not found!"})
+
+    def search(self, text):
+        with mock.patch("api.requests.get", side_effect=self.fake):
+            return [r["imdbID"] for r in api.search_movies(text)["results"]]
+
+    def test_this_years_title_with_the_same_name_is_on_the_first_page(self):
+        self.assertEqual(self.search("The Body"), ["tt1", "tt2"])
+
+    def test_a_year_typed_after_the_name_narrows_the_search(self):
+        self.assertEqual(self.search(f"The Body {datetime.date.today().year}"), ["tt2", "tt3"])
 
 
 class SearchTests(unittest.TestCase):

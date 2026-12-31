@@ -27,6 +27,8 @@ export const isRtl = () => lang === "fa";
 /** Translate an English text, filling {placeholders}. */
 export function t(text, vars) {
   let out = lang === "fa" && Object.prototype.hasOwnProperty.call(FA, text) ? FA[text] : text;
+  // A Persian sentence that opens with an English word ("IMDb ...") must still read right to left.
+  if (out !== text && /^[^\p{L}]*[A-Za-z]/u.test(out) && /[\u0600-\u06FF]/.test(out)) out = `\u200F${out}`;
   if (vars) out = out.replace(/\{(\w+)\}/g, (match, name) => (name in vars ? String(vars[name]) : match));
   return out;
 }
@@ -38,10 +40,10 @@ export function setLang(next) {
   location.reload();
 }
 
-/** Set the page's language and direction (Persian reads right to left). */
+/** Set the page's language. The layout is the same in both; only Persian text reads right to left. */
 export function applyLanguage() {
   document.documentElement.lang = lang;
-  document.documentElement.dir = isRtl() ? "rtl" : "ltr";
+  document.documentElement.dir = "ltr";
   document.title = t("Movie Tracker");
 }
 

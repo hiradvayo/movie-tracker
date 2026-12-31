@@ -40,7 +40,7 @@ Keep track of every movie and series you have watched, want to watch, or dropped
 | ⭐ **Your ratings** | Half-star personal ratings next to IMDb and Rotten Tomatoes, favorites, status, and statistics. |
 | ▶ **Where to watch** | One tap opens a search for the title on Namava and Filimo. |
 | ☁️ **Accounts that follow you** | Sign in on any device and see the same movies and posters. Changes made offline are sent later. *(optional, free)* |
-| 🌐 **English and فارسی** | The phone and PC apps are fully translated with right-to-left layout; the Telegram bot is Persian. A welcome tour and a help guide in both languages are built in. |
+| 🌐 **English and فارسی** | The phone and PC apps are fully translated, with Persian text reading right to left; the Telegram bot is Persian. A welcome tour and a help guide in both languages are built in. |
 | 🤖 **Telegram bot** | Look at, search and add to your collection from Telegram, with the same poster match list. *(optional)* |
 | 💾 **Your data stays yours** | Backups and imports as plain files, posters included. Nothing is sold or shared. |
 

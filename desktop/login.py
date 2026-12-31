@@ -12,7 +12,6 @@ from tkinter import ttk
 
 import cloud_sync
 import profiles
-import rtl
 from i18n import t, get_lang, set_lang, LANGUAGES
 from constants import *
 from gui import ColorButton, GradientStrip, scroll_canvas, wheel_pixels
@@ -66,8 +65,6 @@ class LoginScreen:
     HEIGHT = 740
 
     def __init__(self, root, app_folder, on_success=None):
-
-        rtl.install(root)          # Persian reads right to left
 
         self.root = root
         self.app_folder = app_folder

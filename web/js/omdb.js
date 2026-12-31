@@ -140,14 +140,45 @@ export async function searchTitles(title, apiKey, page = 1) {
   const name = String(title ?? "").trim();
   if (!name) return { status: "notfound" };
 
-  const answer = await callOmdb(`s=${encodeURIComponent(name)}&page=${page}`, apiKey);
+  let answer = await callOmdb(`s=${encodeURIComponent(name)}&page=${page}`, apiKey);
+  let wanted = name;
+  let year = "";
+
+  // "the body 2026": a year typed after the name narrows the search. The whole text is
+  // tried first, so titles such as "Blade Runner 2049" still work.
+  const typed = name.match(/^(.*\S)\s+\(?((?:19|20)\d\d)\)?$/);
+  if (typed && answer.status === "notfound") {
+    [, wanted, year] = typed;
+    answer = await callOmdb(`s=${encodeURIComponent(wanted)}&y=${year}&page=${page}`, apiKey);
+  }
   if (answer.status !== "ok") return answer;
 
   const list = Array.isArray(answer.data.Search) ? answer.data.Search : [];
   if (!list.length) return { status: "notfound" };
 
   const total = parseInt(answer.data.totalResults, 10);
-  return { status: "ok", results: rankResults(name, list), total: Number.isFinite(total) ? total : list.length };
+  const count = Number.isFinite(total) ? total : list.length;
+  const all = page === 1 && !year && count > list.length ? [...list, ...await recentNamesakes(wanted, list, apiKey)] : list;
+  return { status: "ok", results: rankResults(wanted, all), total: count };
+}
+
+/**
+ * New titles with exactly this name. A common name has hundreds of matches and OMDb sends
+ * ten at a time, in its own order, so a film from this year can be dozens of pages down.
+ */
+async function recentNamesakes(name, found, apiKey) {
+  const now = new Date().getFullYear();
+  const answers = await Promise.all([now + 1, now, now - 1]
+    .map((year) => callOmdb(`s=${encodeURIComponent(name)}&y=${year}`, apiKey)));
+
+  const seen = new Set(found.map((item) => item.imdbID));
+  return answers
+    .flatMap((answer) => (answer.status === "ok" && Array.isArray(answer.data.Search) ? answer.data.Search : []))
+    .filter((item) => {
+      const same = String(item.Title ?? "").trim().toLowerCase() === name.toLowerCase() && !seen.has(item.imdbID);
+      if (same) seen.add(item.imdbID);
+      return same;
+    });
 }
 
 /** The full details of one match, found by its IMDb id. */

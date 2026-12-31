@@ -46,10 +46,11 @@ def web_page(year, data):
     parts.append(f"<h2>{e(t('MONTH BY MONTH'))}</h2>{months}")
 
     return f"""<!DOCTYPE html>
-<html lang="{'fa' if rtl else 'en'}" dir="{'rtl' if rtl else 'ltr'}">
+<html lang="{'fa' if rtl else 'en'}">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(t('My {year} in movies', year=year))}</title>
 <style>
+{'*{{unicode-bidi:plaintext}}' if rtl else ''}
 body{{margin:0 auto;max-width:520px;padding:32px 24px;background:#0b0b12;color:#f5f3ff;font:16px system-ui,Tahoma,sans-serif;text-align:center}}
 h2{{font-size:13px;color:#a78bfa;text-align:start;margin:28px 0 8px}}
 .big{{font-size:96px;font-weight:800;color:#a78bfa;margin:0;line-height:1.1}}

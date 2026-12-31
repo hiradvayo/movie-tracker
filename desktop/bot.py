@@ -294,10 +294,12 @@ async def send_matches(context, chat_id, query, results, total, first_number, sh
         if str(match.get("Poster", "")).startswith("http")
     ]
     try:
-        if len(photos) >= 2:
-            await context.bot.send_media_group(chat_id, photos)
-        elif len(photos) == 1:
-            await context.bot.send_photo(chat_id, photos[0].media, caption=photos[0].caption)
+        for start in range(0, len(photos), 10):          # an album holds at most 10
+            album = photos[start:start + 10]
+            if len(album) >= 2:
+                await context.bot.send_media_group(chat_id, album)
+            else:
+                await context.bot.send_photo(chat_id, album[0].media, caption=album[0].caption)
     except TelegramError as error:
         logger.warning("Could not send the poster album: %s", error)    # the list below still works
 

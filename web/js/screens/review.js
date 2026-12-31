@@ -82,8 +82,8 @@ export function drawPicture(year, data) {
     while (ctx.measureText(shown).width > width && shown.length > 2) shown = `${shown.slice(0, -2)}…`;
     ctx.fillText(shown, x, y);
   };
-  const start = rtl ? 990 : 90;       // the side a line begins on
-  const end = rtl ? 90 : 990;
+  const start = 90;       // same places in both languages: only the words read right to left
+  const end = 990;
 
   const background = ctx.createLinearGradient(0, 0, 1080, 1350);
   background.addColorStop(0, "#1b1340");
@@ -103,29 +103,29 @@ export function drawPicture(year, data) {
     [data.average === null ? "—" : data.average.toFixed(1), t("Your average rating")],
   ];
   figures.forEach(([value, label], index) => {
-    const x = 150 + (rtl ? 3 - index : index) * 260;
+    const x = 150 + index * 260;
     write(value, x, 630, { size: 64, weight: 700, color: "#f9a8d4" });
     write(label, x, 682, { size: 26, color: "#b9b4d6", width: 240 });
   });
 
   let y = 800;
   if (data.top.length) {
-    write(t("YOUR TOP RATED"), start, y, { size: 30, weight: 700, color: "#a78bfa", align: "start" });
+    write(t("YOUR TOP RATED"), start, y, { size: 30, weight: 700, color: "#a78bfa", align: "left" });
     for (const movie of data.top) {
       y += 66;
-      write(movie.Title, start, y, { size: 42, align: "start", width: 720 });
-      write(`★ ${Number(movie["Personal Rating"]).toFixed(1)}`, end, y, { size: 36, color: "#fbbf24", align: "end" });
+      write(movie.Title, start, y, { size: 42, align: "left", width: 720 });
+      write(`★ ${Number(movie["Personal Rating"]).toFixed(1)}`, end, y, { size: 36, color: "#fbbf24", align: "right" });
     }
     y += 100;
   }
   if (data.genres.length) {
-    write(t("FAVOURITE GENRES"), start, y, { size: 30, weight: 700, color: "#a78bfa", align: "start" });
-    write(data.genres.map(([genre]) => t(genre)).join(getLang() === "fa" ? "، " : ", "), start, y + 62, { size: 42, align: "start" });
+    write(t("FAVOURITE GENRES"), start, y, { size: 30, weight: 700, color: "#a78bfa", align: "left" });
+    write(data.genres.map(([genre]) => t(genre)).join(getLang() === "fa" ? "، " : ", "), start, y + 62, { size: 42, align: "left" });
   }
 
   const most = Math.max(...data.months, 1);
   data.months.forEach((count, index) => {
-    const x = 90 + (rtl ? 11 - index : index) * 77;
+    const x = 90 + index * 77;
     const height = Math.round((count / most) * 110);
     ctx.fillStyle = count ? "#8b5cf6" : "#2a2547";
     ctx.fillRect(x, 1280 - Math.max(height, 6), 53, Math.max(height, 6));

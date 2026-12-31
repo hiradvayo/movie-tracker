@@ -1,3 +1,6 @@
+import re
+import datetime
+import concurrent.futures
 import os
 
 import requests
@@ -122,6 +125,15 @@ def search_movies(title, page=1):
         return None
 
     data = _ask_omdb({"s": title, "page": page})
+    name = title
+
+    # "the body 2026": a year typed after the name narrows the search. The whole text is
+    # tried first, so titles such as "Blade Runner 2049" still work.
+    typed = re.fullmatch(r"(.*\S)\s+\(?((?:19|20)\d\d)\)?", title)
+    year = None
+    if typed and isinstance(data, dict) and data.get("Response") == "False":
+        name, year = typed.group(1), typed.group(2)
+        data = _ask_omdb({"s": name, "y": year, "page": page})
 
     if isinstance(data, str):
         return data
@@ -141,7 +153,33 @@ def search_movies(title, page=1):
     except (TypeError, ValueError):
         total = len(results)
 
-    return {"results": rank_results(title, results), "total": total}
+    if page == 1 and year is None and total > len(results):
+        results = results + _recent_namesakes(name, results)
+
+    return {"results": rank_results(name, results), "total": total}
+
+
+def _recent_namesakes(name, found):
+    """New titles with exactly this name.
+
+    A common name has hundreds of matches and OMDb sends ten at a time, in its own order,
+    so a film from this year can be dozens of pages down. Ask for the recent years too.
+    """
+    seen = {item.get("imdbID") for item in found}
+    now = datetime.date.today().year
+    years = (now + 1, now, now - 1)
+
+    with concurrent.futures.ThreadPoolExecutor(len(years)) as pool:
+        answers = list(pool.map(lambda y: _ask_omdb({"s": name, "y": y}), years))
+
+    extra = []
+    for data in answers:
+        matches = data.get("Search") if isinstance(data, dict) else None
+        for item in matches if isinstance(matches, list) else []:
+            if str(item.get("Title", "")).strip().casefold() == name.casefold() and item.get("imdbID") not in seen:
+                seen.add(item.get("imdbID"))
+                extra.append(item)
+    return extra
 
 
 def fetch_movie_by_id(imdb_id):

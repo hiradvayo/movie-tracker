@@ -306,9 +306,12 @@ export function chooseMatch({ name, first, loadMore, isTaken }) {
       moreButton.hidden = shown >= total;
     }
 
+    const listed = new Set();
+
     function addRows(items) {
-      for (const match of items) list.append(row(match));
-      shown += items.length;
+      const fresh = items.filter((match) => !listed.has(match.imdbID));
+      for (const match of fresh) { listed.add(match.imdbID); list.append(row(match)); }
+      shown += fresh.length;
       update();
     }
 
